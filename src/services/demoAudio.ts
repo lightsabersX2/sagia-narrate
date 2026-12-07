@@ -5,6 +5,7 @@ import { fingerprintText } from "../utils/ttsText";
 export const IS_STATIC_DEMO = import.meta.env.VITE_STATIC_DEMO === "true";
 
 export interface DemoStoryRecording {
+  engine: "kokoro" | "gemini";
   voice: string;
   fingerprint: string;
   chunks: [number, number][];
@@ -24,7 +25,7 @@ let manifestPromise: Promise<DemoManifest | null> | null = null;
 
 export function loadDemoManifest(): Promise<DemoManifest | null> {
   if (!manifestPromise) {
-    manifestPromise = fetch(`${DEMO_BASE}manifest.json`)
+    manifestPromise = fetch(`${DEMO_BASE}manifest.json`, { cache: "no-cache" })
       .then((res) => (res.ok ? (res.json() as Promise<DemoManifest>) : null))
       .then((data) => {
         manifest = data && data.version === 1 ? data : null;
@@ -48,11 +49,12 @@ export function getDemoRecording(storyId: string, content: string): DemoStoryRec
 export function demoChunkAt(
   storyId: string,
   content: string,
+  engine: string,
   voice: string,
   pos: number,
 ): TextChunk | null {
   const rec = getDemoRecording(storyId, content);
-  if (!rec || rec.voice !== voice) return null;
+  if (!rec || rec.engine !== engine || rec.voice !== voice) return null;
   const hit = rec.chunks.find(([start, end]) => pos >= start && pos < end) ?? null;
   if (!hit) return null;
   const [start, end] = hit;

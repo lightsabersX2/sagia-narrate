@@ -178,7 +178,11 @@ Done on `dev`: AI Studio screenshots and `metadata.json` moved out of the repo, 
 
 ### Static web build
 
-`npm run build:web` builds `dist-web/` with `VITE_STATIC_DEMO=true` and base `/tools/sagia/`. There is no server: Gemini is hidden, Kokoro plays only the recordings, and any other text falls back to device voices with a notice. Single-word pronunciation uses device voices.
+`npm run build:web` builds `dist-web/` with `VITE_STATIC_DEMO=true` and base `/tools/sagia/`. There is no server. A sample story switches to the engine and voice it was recorded in. Gemini shows only for a story recorded with Gemini. Other text falls back to device voices with a notice that offers Kokoro in the browser (`src/services/browserKokoro.ts`, `src/workers/kokoroWorker.ts`, kokoro-js 1.2.1, model onnx-community/Kokoro-82M-v1.0-ONNX, about 90 MB, English voices only; kokoro-js cannot pin a model revision). Single-word pronunciation uses device voices.
+
+### Word highlighting
+
+Device voices report word boundaries. Audio clips do not, so `src/utils/wordTiming.ts` estimates the spoken word from the clip's progress, weighting by word length and punctuation pauses, and the player drives it with requestAnimationFrame.
 
 ## 9. Open Questions to Confirm Before Release
 
