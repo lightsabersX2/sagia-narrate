@@ -5,8 +5,9 @@ export interface DemoStory {
   title: string;
   author: string;
   language: string;
-  /** Kokoro voice used for the recording in public/demo/kokoro/. */
-  kokoroVoice: string;
+  /** Engine and voice of the recording in public/demo/kokoro/. */
+  engine: "kokoro" | "gemini";
+  voice: string;
   /** Where the public-domain text came from. */
   source: string;
   content: string;
@@ -19,29 +20,93 @@ export const DEMO_STORIES: DemoStory[] = [
     title: "The Ugly Duckling",
     author: "Hans Christian Andersen",
     language: "English",
-    kokoroVoice: "af_heart",
-    source: "A short retelling of Andersen's tale (1843).",
-    content: `It was so beautiful in the country. It was summer. The wheat was yellow, the oats were green, and the hay was piled up in graceful stacks in the green meadows.
+    engine: "kokoro",
+    voice: "af_heart",
+    source: "Translated by Mrs H. B. Paull, Hans Andersen's Fairy Tales, Frederick Warne, London, 1888 edition, via English Wikisource.",
+    content: `It was lovely summer weather in the country, and the golden corn, the green oats, and the haystacks piled up in the meadows looked beautiful. The stork walking about on his long red legs chattered in the Egyptian language, which he had learnt from his mother. The corn-fields and meadows were surrounded by large forests, in the midst of which were deep pools. It was, indeed, delightful to walk about in the country. In a sunny spot stood a pleasant old farm-house close by a deep river, and from the house down to the water side grew great burdock leaves, so high, that under the tallest of them a little child could stand upright. The spot was as wild as the centre of a thick wood. In this snug retreat sat a duck on her nest, watching for her young brood to hatch; she was beginning to get tired of her task, for the little ones were a long time coming out of their shells, and she seldom had any visitors. The other ducks liked much better to swim about in the river than to climb the slippery banks, and sit under a burdock leaf, to have a gossip with her. At length one shell cracked, and then another, and from each egg came a living creature that lifted its head and cried, “Peep, peep.” “Quack, quack,” said the mother, and then they all quacked as well as they could, and looked about them on every side at the large green leaves. Their mother allowed them to look as much as they liked, because green is good for the eyes. “How large the world is,” said the young ducks, when they found how much more room they now had than while they were inside the egg-shell. “Do you imagine this is the whole world?” asked the mother; “Wait till you have seen the garden; it stretches far beyond that to the parson’s field, but I have never ventured to such a distance. Are you all out?” she continued, rising; “No, I declare, the largest egg lies there still. I wonder how long this is to last, I am quite tired of it;” and she seated herself again on the nest.
 
-On a sunny slope, nestled among great burdock leaves, a mother duck sat on her nest. She was waiting for her new brood to hatch. At last, one shell cracked, then another. "Peep! peep!" they cried, as several little heads popped out.
+“Well, how are you getting on?” asked an old duck, who paid her a visit.
 
-But the largest egg of all remained unbroken. An old duck came by to visit. "That must be a turkey egg," she warned. "Leave it and teach the other children to swim." But the mother duck decided to sit just a little longer.
+“One egg is not hatched yet,” said the duck, “it will not break. But just look at all the others, are they not the prettiest little ducklings you ever saw? They are the image of their father, who is so unkind, he never comes to see me.”
 
-At last, the great egg cracked. Out tumbled the giant nestling. He was big, gray, and exceedingly ugly. The next day, the sun shone brightly on the green burdock leaves. The mother duck led her family down to the water. One after another, the little ducklings splashed in. Even the big, ugly gray one swam beautifully.
+“Let me see the egg that will not break,” said the duck; “I have no doubt it is a turkey’s egg. I was persuaded to hatch some once, and after all my care and trouble with the young ones, they were afraid of the water. I quacked and clucked, but all to no purpose. I could not get them to venture in. Let me look at the egg. Yes, that is a turkey’s egg; take my advice, leave it where it is, and teach the other children to swim.”
 
-But when they entered the farmyard, the other animals mocked him. "Look how ugly he is! We will not have him here," they jeered. The poor duckling was bitten, pushed, and made fun of by everyone. Heartbroken, he flew over the fence and ran far away.
+“I think I will sit on it a little while longer,” said the duck; “as I have sat so long already, a few days will be nothing.”
 
-He spent the cold, harsh winter hiding in the reeds of a great marsh, freezing and lonely.
+“Please yourself,” said the old duck, and she went away.
 
-But when spring returned, the sun shone warm again. The duckling flapped his wings—they were stronger now. He flew into a magnificent garden where three beautiful white swans swam gracefully on a clear pond.
+At last the large egg broke, and a young one crept forth, crying, “Peep, peep.” It was very large and ugly. The duck stared at it, and exclaimed, “It is very large, and not at all like the others. I wonder if it really is a turkey. We shall soon find it out, however, when we go to the water. It must go in, if I have to push it myself.”
 
-"I will fly to them," he thought, "even if they destroy me for being so ugly." He landed on the water and bowed his head.
+On the next day the weather was delightful, and the sun shone brightly on the green burdock leaves, so the mother duck took her young brood down to the water, and jumped in with a splash. “Quack, quack,” cried she, and one after another the little ducklings jumped in. The water closed over their heads, but they came up again in an instant, and swam about quite prettily with their legs paddling under them as easily as possible, and the ugly duckling was also in the water swimming with them.
 
-But what did he see in the crystal-clear water below? It was his own image. He was no longer a dark, clumsy, ugly gray bird. He was a beautiful white swan! It matters not to have been born in a duck-yard, if only one is hatched from a swan’s egg.`,
+“Oh,” said the mother, “that is not a turkey; how well he uses his legs, and how upright he holds himself! He is my own child, and he is not so very ugly after all if you look at him properly. Quack, quack! come with me now, I will take you into grand society, and introduce you to the farmyard, but you must keep close to me or you may be trodden upon; and, above all, beware of the cat.”
+
+When they reached the farmyard, there was a great disturbance, two families were fighting for an eel’s head, which, after all, was carried off by the cat. “See, children, that is the way of the world,” said the mother duck, whetting her beak, for she would have liked the eel’s head herself. “Come, now, use your legs, and let me see how well you can behave. You must bow your heads prettily to that old duck yonder; she is the highest born of them all, and has Spanish blood, therefore she is well off. Don’t you see she has a red flag tied to her leg, which is something very grand, and a great honor for a duck; it shows that every one is anxious not to lose her, as she can be recognized both by man and beast. Come, now, don’t turn your toes, a well-bred duckling spreads his feet wide apart, just like his father and mother, in this way; now bend your neck, and say ‘Quack.’”
+
+The ducklings did as they were bid, but the other duck stared, and said, “Look, here comes another brood, as if there were not enough of us already! and what a queer looking object one of them is; we don’t want him here,” and then one flew out and bit him in the neck.
+
+“Let him alone,” said the mother; “he is not doing any harm.”
+
+“Yes, but he is so big and ugly,” said the spiteful duck “and therefore he must be turned out.”
+
+“The others are very pretty children,” said the old duck, with the rag on her leg, “all but that one; I wish his mother could improve him a little.”
+
+“That is impossible, your grace,” replied the mother; “he is not pretty; but he has a very good disposition, and swims as well or even better than the others. I think he will grow up pretty, and perhaps be smaller; he has remained too long in the egg, and therefore his figure is not properly formed;” and then she stroked his neck and smoothed the feathers, saying, “It is a drake, and therefore not of so much consequence. I think he will grow up strong, and able to take care of himself.”
+
+“The other ducklings are graceful enough,” said the old duck. “Now make yourself at home, and if you can find an eel’s head, you can bring it to me.”
+
+And so they made themselves comfortable; but the poor duckling, who had crept out of his shell last of all, and looked so ugly, was bitten and pushed and made fun of, not only by the ducks, but by all the poultry. “He is too big,” they all said, and the turkey cock, who had been born into the world with spurs, and fancied himself really an emperor, puffed himself out like a vessel in full sail, and flew at the duckling, and became quite red in the head with passion, so that the poor little thing did not know where to go, and was quite miserable because he was so ugly and laughed at by the whole farmyard. So it went on from day to day till it got worse and worse. The poor duckling was driven about by every one; even his brothers and sisters were unkind to him, and would say, “Ah, you ugly creature, I wish
+
+the cat would get you,” and his mother said she wished he had never been born. The ducks pecked him, the chickens beat him, and the girl who fed the poultry kicked him with her feet. So at last he ran away, frightening the little birds in the hedge as he flew over the palings.
+
+“They are afraid of me, because I am ugly,” he said. So he closed his eyes, and flew still farther, until he came out on a large moor, inhabited by wild ducks. Here he remained the whole night, feeling very tired and sorrowful.
+
+In the morning, when the wild ducks rose in the air, they stared at their new comrade. “What sort of a duck are you?” they all said, coming round him.
+
+He bowed to them, and was as polite as he could be, but he did not reply to their question. “You are exceedingly ugly,” said the wild ducks, “but that will not matter if you do not want to marry one of our family.”
+
+Poor thing! he had no thoughts of marriage; all he wanted was permission to lie among the rushes, and drink some of the water on the moor. After he had been on the moor two days, there came two wild geese, or rather goslins, for they had not been out of the egg long, and were very saucy. “Listen, friend,” said one of them to the duckling, “you are so ugly, that we like you very well. Will you go with us, and become a bird of passage? Not far from here is another moor, in which there are some pretty wild geese, all unmarried. It is a chance for you to get a wife; you may be lucky, ugly as you are.”
+
+“Pop, pop,” sounded in the air, and the two wild geese fell dead among the rushes, and the water was tinged with blood. “Pop, pop,” echoed far and wide in the distance, and whole flocks of wild geese rose up from the rushes. The sound continued from every direction, for the sportsmen surrounded the moor, and some were even seated on branches of trees, overlooking the rushes. The blue smoke from the guns rose like clouds over the dark trees, and as it floated away across the water, a number of sporting dogs bounded in among the rushes, which bent beneath them wherever they went. How they terrified the poor duckling! He turned away his head to hide it under his wing, and at the same moment a large terrible dog passed quite near him. His jaws were open, his tongue hung from his mouth, and his eyes glared fearfully. He thrust his nose close to the duckling, showing his sharp teeth, and then, “splash, splash,” he went into the water without touching him. “Oh,” sighed the duckling, “how thankful I am for being so ugly; even a dog will not bite me.” And so he lay quite still, while the shot rattled through the rushes, and gun after gun was fired over him. It was late in the day before all became quiet, but even then the poor young thing did not dare to move. He waited quietly for several hours, and then, after looking carefully around him, hastened away from the moor as fast as he could. He ran over field and meadow till a storm arose, and he could hardly struggle against it. Towards evening, he reached a poor little cottage that seemed ready to fall, and only remained standing because it could not decide on which side to fall first. The storm continued so violent, that the duckling could go no farther; he sat down by the cottage, and then he noticed that the door was not quite closed in consequence of one of the hinges having given way. There was therefore a narrow opening near the bottom large enough for him to slip through, which he did very quietly, and got a shelter for the night. A woman, a tom cat, and a hen lived in this cottage. The tom cat, whom the mistress called, “My little son,” was a great favourite; he could raise his back, and purr, and could even throw out sparks from his fur if it were stroked the wrong way. The hen had very short legs, so she was called “Chickie short legs.” She laid good eggs, and her mistress loved her as if she had been her own child. In the morning, the strange visitor was discovered, and the tom cat began to purr, and the hen to cluck.
+
+“What is that noise about?” said the old woman, looking round the room, but her sight was not very good; therefore, when she saw the duckling she thought it must be a fat duck, that had strayed from home. “Oh what a prize!” she exclaimed, “I hope it is not a drake, for then I shall have some duck’s eggs. I must wait and see.” So the duckling was allowed to remain on trial for three weeks, but there were no eggs. Now the tom cat was the master of the house, and the hen was mistress, and they always said, “We and the world,” for they believed themselves to be half the world, and the better half too. The duckling thought that others might hold a different opinion on the subject, but the hen would not listen to such doubts. “Can you lay eggs?” she asked. “No.” “Then have the goodness to hold your tongue.” “Can you raise your back, or purr, or throw out sparks?” said the tom cat. “No.” “Then you have no right to express an opinion when sensible people are speaking.” So the duckling sat in a corner, feeling very low spirited, till the sunshine and the fresh air came into the room through the open door, and then he began to feel such a great longing for a swim on the water, that he could not help telling the hen.
+
+“What an absurd idea,” said the hen. “You have nothing else to do, therefore you have foolish fancies. If you could purr or lay eggs, they would pass away.”
+
+“But it is so delightful to swim about on the water,” said the duckling, “and so refreshing to feel it close over your head, while you dive down to the bottom.”
+
+“Delightful, indeed!” said the hen, “why you must be crazy! Ask the cat, he is the cleverest animal I know, ask him how he would like to swim about on the water, or to dive under it, for I will not speak of my own opinion; ask our mistress, the old woman—there is no one in the world more clever than she is. Do you think she would like to swim, or to let the water close over her head?”
+
+“You don’t understand me,” said the duckling.
+
+“We don’t understand you? Who can understand you, I wonder? Do you consider yourself more clever than the cat, or the old woman? I will say nothing of myself. Don’t imagine such nonsense, child, and thank your good fortune that you have been received here. Are you not in a warm room, and in society from which you may learn something. But you are a chatterer, and your company is not very agreeable. Believe me, I speak only for your own good. I may tell you unpleasant truths, but that is a proof of my friendship. I advise you, therefore, to lay eggs, and learn to purr as quickly as possible.”
+
+“I believe I must go out into the world again,” said the duckling.
+
+“Yes, do,” said the hen. So the duckling left the cottage, and soon found water on which it could swim and dive, but was avoided by all other animals, because of its ugly appearance. Autumn came, and the leaves in the forest turned to orange and gold. Then, as winter approached, the wind caught them as they fell and whirled them in the cold air. The clouds, heavy with hail and snow-flakes, hung low in the sky, and the raven stood on the ferns crying, “Croak, croak.” It made one shiver with cold to look at him. All this was very sad for the poor little duckling. One evening, just as the sun set amid radiant clouds, there came a large flock of beautiful birds out of the bushes. The duckling had never seen any like them before. They were swans, and they curved their graceful necks, while their soft plumage shown with dazzling whiteness. They uttered a singular cry, as they spread their glorious wings and flew away from those cold regions to warmer countries across the sea. As they mounted higher and higher in the air, the ugly little duckling felt quite a strange sensation as he watched them. He whirled himself in the water like a wheel, stretched out his neck towards them, and uttered a cry so strange that it frightened himself. Could he ever forget those beautiful, happy birds; and when at last they were out of his sight, he dived under the water, and rose again almost beside himself with excitement. He knew not the names of these birds, nor where they had flown, but he felt towards them as he had never felt for any other bird in the world. He was not envious of these beautiful creatures, but wished to be as lovely as they. Poor ugly creature, how gladly he would have lived even with the ducks had they only given him encouragement. The winter grew colder and colder; he was obliged to swim about on the water to keep it from freezing, but every night the space on which he swam became smaller and smaller. At length it froze so hard that the ice in the water crackled as he moved, and the duckling had to paddle with his legs as well as he could, to keep the space from closing up. He became exhausted at last, and lay still and helpless, frozen fast in the ice.
+
+Early in the morning, a peasant, who was passing by, saw what had happened. He broke the ice in pieces with his wooden shoe, and carried the duckling home to his wife. The warmth revived the poor little creature. But when the children wanted to play with him, the duckling thought they would do him some harm; so he started up in terror, fluttered into the milk-pan, and splashed the milk about the room. Then the woman clapped her hands, which frightened him still more. He flew first into the butter-cask, then into the meal-tub, and out again. What a condition he was in! The woman screamed, and struck at him with the tongs; the children laughed and screamed, and tumbled over each other, in their efforts to catch him; but luckily he escaped. The door stood open; the poor creature could just manage to slip out among the bushes, and lie down quite exhausted in the newly fallen snow.
+
+It would be very sad, were I to relate all the misery and privations which the poor little duckling endured during the hard winter; but when it had passed, he found himself lying one morning in a moor, amongst the rushes. He felt the warm sun shining, and heard the lark singing, and saw that all around was beautiful spring. Then the young bird felt that his wings were strong, as he flapped them against his sides, and rose high into the air. They bore him onwards, until he found himself in a large garden, before he well knew how it had happened. The apple-trees were in full blossom, and the fragrant elders bent their long green branches down to the stream which wound round a smooth lawn. Everything looked beautiful, in the freshness of early spring. From a thicket close by came three beautiful white swans, rustling their feathers, and swimming lightly over the smooth water. The duckling remembered the lovely birds, and felt more strangely unhappy than ever.
+
+“I will fly to those royal birds,” he exclaimed, “and they will kill me, because I am so ugly, and dare to approach them; but it does not matter; better be killed by them than pecked by the ducks, beaten by the hens, pushed about by the maiden who feeds the poultry, or starved with hunger in the winter.”
+
+Then he flew to the water, and swam towards the beautiful swans. The moment they espied the stranger, they rushed to meet him with outstretched wings.
+
+“Kill me,” said the poor bird; and he bent his head down to the surface of the water, and awaited death.
+
+But what did he see in the clear stream below? His own image; no longer a dark, gray bird, ugly and disagreeable to look at, but a graceful and beautiful swan. To be born in a duck’s nest, in a farmyard, is of no consequence to a bird, if it is hatched from a swan’s egg. He now felt glad at having suffered sorrow and trouble, because it enabled him to enjoy so much better all the pleasure and happiness around him; for the great swans swam round the new-comer, and stroked his neck with their beaks, as a welcome. Into the garden presently came some little children, and threw bread and cake into the water.
+
+“See,” cried the youngest, “there is a new one;” and the rest were delighted, and ran to their father and mother, dancing and clapping their hands, and shouting joyously, “There is another swan come; a new one has arrived.”
+
+Then they threw more bread and cake into the water, and said, “The new one is the most beautiful of all; he is so young and pretty.” And the old swans bowed their heads before him.
+
+Then he felt quite ashamed, and hid his head under his wing; for he did not know what to do, he was so happy, and yet not at all proud. He had been persecuted and despised for his ugliness, and now he heard them say he was the most beautiful of all the birds. Even the elder-tree bent down its bows into the water before him, and the sun shone warm and bright. Then he rustled his feathers, curved his slender neck, and cried joyfully, from the depths of his heart, “I never dreamed of such happiness as this, while I was an ugly duckling.”`,
     bookmarks: [
-      { label: "Opening", startsWith: "It was so beautiful" },
-      { label: "The great egg hatches", startsWith: "At last, the great egg cracked." },
-      { label: "Spring returns", startsWith: "But when spring returned," },
+      { label: "Opening", startsWith: "It was lovely summer weather" },
+      { label: "The large egg hatches", startsWith: "At last the large egg broke" },
+      { label: "Autumn and winter", startsWith: "Autumn came" },
+      { label: "Spring returns", startsWith: "It would be very sad, were I to relate" },
     ],
   },
   {
@@ -49,7 +114,8 @@ But what did he see in the crystal-clear water below? It was his own image. He w
     title: "The Happy Prince",
     author: "Oscar Wilde",
     language: "English",
-    kokoroVoice: "bm_george",
+    engine: "kokoro",
+    voice: "bm_george",
     source: "The Happy Prince and Other Tales, David Nutt, London 1888.",
     content: `High above the city, on a tall column, stood the statue of the Happy Prince. He was gilded all over with thin leaves of fine gold, for eyes he had two bright sapphires, and a large red ruby glowed on his sword-hilt.
 
@@ -230,7 +296,8 @@ Then they melted the statue in a furnace, and the Mayor held a meeting of the Co
     title: "Le petit Chaperon rouge",
     author: "Charles Perrault",
     language: "French",
-    kokoroVoice: "ff_siwis",
+    engine: "kokoro",
+    voice: "ff_siwis",
     source: "Les Contes de Perrault (1697), edited by Pierre Féron, Casterman 1902, via French Wikisource.",
     content: `Il était une fois une petite fille de village, la plus éveillée qu’on eût su voir : sa mère en était folle, et sa mère-grand plus folle encore. Cette bonne femme lui fit faire un petit chaperon rouge qui lui seyait si bien, que partout on l’appelait le petit Chaperon rouge.
 
@@ -248,6 +315,186 @@ Le Loup, la voyant entrer, lui dit en se cachant dans le lit, sous la couverture
     bookmarks: [
       { label: "Début", startsWith: "Il était une fois" },
       { label: "Chez la mère-grand", startsWith: "Le Loup, la voyant entrer" },
+    ],
+  },
+  {
+    id: "kejsarens-syn",
+    title: "Kejsarens syn",
+    author: "Selma Lagerlöf",
+    language: "Swedish",
+    engine: "gemini",
+    voice: "Kore",
+    source: "Kristuslegender (1904), from Valda berättelser, edited by Jules Mauritzson, 1915.",
+    content: `Det var på den tiden, då Augustus var kejsare i Rom och Herodes var konung i Jerusalem.
+
+Då hände sig en gång, att en mycket stor och helig natt sänkte sig över jorden. Det var den mörkaste natt, som någon ännu hade sett; man skulle ha kunnat tro, att hela jorden hade råkat in under ett källarvalv. Det var omöjligt att skilja vatten från land, och man kunde inte finna sig till rätta på den kändaste väg. Och det kunde inte vara annorlunda, ty från himmelen kom inte en ljusstråle. Alla stjärnor hade stannat hemma i sina hus, och den väna månen höll sitt ansikte bortvänt.
+
+Och lika djupt som mörkret var även tystnaden och stillheten. Floderna hade stannat i sitt lopp, vinden rörde sig inte, och till och med aspbladen hade upphört att dallra. Hade man gått vid havet, så skulle man ha funnit, att vågen inte mera slog mot stranden, och hade man gått i öknen, skulle sanden inte ha knarrat under ens fot. Allt var förstenat och orörligt för att inte störa den heliga natten. Gräset tordes inte växa, daggen kunde inte falla, och blommorna vågade inte utandas vällukt.
+
+Under denna natt jagade inte rovdjuren, stucko inte ormarna, skällde inte hundarna. Och vad som var ännu härligare, intet av de livlösa tingen skulle ha velat störa nattens helgd genom att låna sig till en ond gärning. Ingen dyrk skulle ha kunnat öppna ett lås, och ingen kniv hade varit i stånd att utgjuta blod.
+
+Just under denna natt kom i Rom en liten skara människor ned från kejsarboningen på Palatinen och tog vägen över Forum upp mot Kapitolium. Under den nyss tilländalupna dagen hade nämligen rådsherrarna frågat kejsaren om han hade något att invända mot att de reste honom ett tempel på Roms heliga berg. Men Augustus hade inte genast lämnat sitt bifall. Han visste inte om det vore gudarna behagligt, att han ägde ett tempel vid sidan av deras, och han hade svarat, att han först genom ett nattligt offer till sin genius ville utforska deras vilja i denna sak. Det var han, som nu, åtföljd av några förtrogna, gick att verkställa detta offer.
+
+Augustus lät föra sig i sin bärstol, ty han var gammal och Kapitoliums långa trappor besvärade honom. Han höll själv buren med duvorna, som han skulle offra. Inga präster eller soldater eller rådsherrar ledsagade honom, utan endast hans närmaste vänner. Fackelbärare gingo före honom liksom för att bana väg in i nattmörkret, och efter honom följde slavar, som buro det trefotade altaret, kolen, knivarna, den heliga elden och allt annat, som behövdes för offringen.
+
+Under vägen språkade kejsaren muntert med sina förtrogna, och därför lade ingen av dem märke till nattens oändliga tystnad och stillhet. Det var först då de på den översta delen av Kapitolium hade nått den tomma plats, vilken var avsedd för det nya templet, som det uppenbarades för dem, att något ovanligt var på färde.
+
+Detta kunde inte vara en natt som alla andra, ty uppe på klippkanten sågo de den underbaraste varelse. De trodde först, att det var en gammal förvriden olivstam, de trodde sedan, att en uråldrig stenbild från Jupiterstemplet hade vandrat ut på klippan. Till sist syntes det dem, att det inte kunde vara någon annan än den gamla sibyllan.
+
+Något så gammalt, så väderbitet och så jättestort hade de aldrig sett. Denna gamla kvinna var skräckinjagande. Om inte kejsaren hade varit där, skulle de alla ha flytt hem till sina bäddar. “Det är hon”, viskade de till varandra, “som räknar år så många, som det finns sandkorn på hennes hemlands kust. Varför är hon utkommen ur sin håla just i natt? Vad bådar hon kejsaren och riket, hon, som skriver sina profetior på trädens blad och vet, att vinden för orakelordet till den, för vilken det är avsett?”
+
+De voro så förskrämda, att de alla skulle ha kastat sig på sina knän med pannan mot jorden, om sibyllan endast hade gjort en rörelse. Men hon satt så stilla, som om hon hade varit livlös. Hon satt nedhukad ytterst på klippranden, och, skuggande ögonen med handen, spejade hon ut i natten. Hon satt där, som hade hon gått upp på kullen för att bättre se något, som tilldrog sig långt borta. Hon kunde då se något, hon, under en sådan natt!
+
+I detsamma märkte kejsaren och alla i hans följe hur djupt mörkret var. Ingen av dem kunde se en handsbredd framför sig. Och vilken stillhet, vilken tystnad! Inte en gång Tiberns dova sorl kunde de höra. Men luften ville kväva dem, kallsvett trängde fram på pannan, och händerna voro stela och maktlösa. De tänkte, att det måtte förestå något förfärligt.
+
+Men ingen ville visa, att han var rädd, utan alla sade till kejsaren, att detta var goda järtecken: hela naturen höll andan för att hälsa en ny gud.
+
+De uppmanade Augustus att skynda med offret och sade, att den gamla sibyllan troligen var uppstigen ur sin håla för att hälsa hans genius.
+
+Men sanningen var, att den gamla sibyllan var så upptagen av en syn, att hon inte ens visste, att Augustus hade kommit upp till Kapitolium.
+
+Hon var bortförd i anden till ett fjärran land, och där tyckte hon sig vandra fram över en stor slätt. I mörkret stötte hon med foten oupphörligen emot något, som hon tyckte vara tuvor. Hon böjde sig ned och kände med handen. Nej, det var inte tuvor, utan får. Hon vandrade mellan stora, sovande fårahjordar.
+
+Nu lade hon märke till herdarnas eld. Den brann mittpå fältet, och hon sökte sig fram till den. Herdarna lågo och sovo vid elden, och bredvid sig hade de långa, spetsiga stavar, med vilka de brukade försvara hjorden mot vilda djur. Men de små djuren med de glimmande ögonen och de yviga svansarna, som smögo sig fram till elden, voro de inte schakaler? Och dock slungade inte herdarna stavarna efter dem, hundarna fortforo att sova, fåren flydde inte, och vilddjuren lade sig till vila vid sidan om människorna.
+
+Detta såg sibyllan, men hon visste ingenting om det, som tilldrog sig bakom henne på bergshöjden. Hon visste inte om, att man där reste altaret, tände kolen, strödde ut rökelsen och att kejsaren tog den ena duvan ur buren för att offra henne. Men hans händer voro så domnade, att han inte kunde hålla fågeln. Med ett enda slag av vingen gjorde sig duvan fri och försvann upp i nattmörkret.
+
+Då detta skedde, blickade hovmännen misstänksamt bort till den gamla sibyllan. De trodde, att det var hon, som vållade olyckan.
+
+Kunde de veta, att sibyllan alltjämt tyckte sig stå vid herdarnas koleld och att hon nu lyssnade efter en svag klang, som kom dallrande genom den dödstysta natten? Hon hörde den länge, innan hon märkte, att den inte kom från jorden, utan från skyn. Slutligen upplyfte hon huvudet, och då såg hon ljusa, skimrande gestalter glida fram uppe i mörkret. Det var små flockar av änglar, som, ljuvligt sjungande och liksom sökande, flögo fram och åter över den vida slätten.
+
+Just medan sibyllan lyssnade till änglasången, beredde sig kejsaren till ett nytt offer. Han tvådde sina händer, renade altaret och lät giva sig den andra duvan. Men ehuru han nu ansträngde sig till det yttersta för att hålla fast den, gled duvans hala kropp ur hans hand, och fågeln svingade sig upp i den ogenomskådliga natten.
+
+Kejsaren blev förfärad. Han störtade ned på knä för det tomma altaret och bad till sin genius. Han anropade honom om kraft att avvända de olyckor, som denna natt tycktes båda.
+
+Icke heller något av detta hade sibyllan hört. Hon lyssnade med hela sin själ till änglasången, som blev allt starkare. Till sist blev den så kraftig, att den väckte herdarna. De reste sig på armbågen och sågo lysande skaror av silvervita änglar röra sig uppe i mörkret i långa, vajande led liksom flyttfåglar. Somliga hade lutor och violiner i händerna, andra hade cittror och harpor, och deras sång klingade så munter som barnskratt och så sorglös som lärkkvitter. Då herdarna hörde detta, stego de upp för att gå till bergstaden, där de voro hemma, och berätta om undret.
+
+De sökte sig fram på en smal, slingrande stig, och den gamla sibyllan följde dem. Med ens blev det ljus däruppe på berget. En stor, klar stjärna tände sig mittöver det, och staden på dess topp skimrade som silver i stjärnljuset. Alla de irrande änglaflockarna skyndade ditåt under jubelrop, och herdarna påskyndade sina steg, så att de nästan sprungo. Då de hade hunnit staden, funno de, att änglarna hade samlat sig över ett lågt stall i närheten av stadsporten. Det var en usel byggnad med tak av halm och nakna klippan till bakvägg. Häröver stod stjärnan, och dit flockade sig allt flera och flera änglar. Somliga satte sig på halmtaket eller slogo ned på den branta bergväggen bakom huset, andra höllo sig med fladdrande vingar svävande över det. Högt, högt uppe var luften förklarad av de strålande vingarna.
+
+I samma ögonblick, som stjärnan tändes över bergstaden, vaknade hela naturen, och männen, som stodo på Kapitoliums höjd, kunde inte undgå att märka det. De kände friska, men smekande vindar fara genom rymden, ljuva vällukter strömmade upp omkring dem, träd susade, Tibern började sorla, stjärnorna strålade, och månen stod med ens högt på himlen och upplyste världen. Och ur skyn kommo de två duvorna nedsvingande och satte sig på kejsarens skuldra.
+
+Då detta under skedde, reste sig Augustus i stolt glädje, men hans vänner och slavar störtade på knä. “Ave Cesar!” ropade de. “Din genius har svarat dig. Du är den gud, som skall tillbedjas på höjden av Kapitolium.”
+
+Och hyllningen, som de hänryckta männen tilljublade kejsaren, var så högljudd, att den gamla sibyllan hörde den. Den väckte henne ur hennes syner. Hon reste sig från sin plats på klippranden och gick fram ibland människorna. Det var, som hade en mörk sky stigit upp från bråddjupet och störtat ned över bergshöjden. Hon var förfärande i sin ålderdom. Strävt hår hängde i glesa testar kring hennes huvud, lemmarnas ledknotor voro förstorade, och den mörknade huden klädde kroppen, hård som träbark, med rynka vid rynka.
+
+Men väldig och vördnadsbjudande skred hon fram emot kejsaren. Med den ena handen fattade hon om hans handled, med den andra pekade hon hän mot den fjärran östern.
+
+“Se!” befallde hon honom, och kejsaren upplyfte sina ögon och såg. Rymden öppnade sig för hans blickar, och de trängde bort till fjärran österland. Och han såg ett torftigt stall under en brant klippvägg och i den öppna dörren några knäböjande herdar. Inne i stallet såg han en ung mor på knä framför ett litet barn, som låg på en halmkärve på golvet.
+
+Och sibyllans stora, knotiga fingrar pekade hän mot detta fattiga barn.
+
+“Ave Cesar!” sade sibyllan med ett hånskratt. “Där är den gud, som skall tillbedjas på höjden av Kapitolium!”
+
+Då ryggade Augustus tillbaka för henne som för en vansinnig.
+
+Men över sibyllan föll den mäktiga siareanden. Hennes skumma ögon började brinna, hennes händer sträcktes mot himmelen, hennes stämma förändrades, så att den inte tycktes vara hennes egen, utan hade sådan klang och kraft, att den kunde ha hörts över hela världen. Och hon uttalade ord, som hon tycktes läsa uppe bland stjärnorna:
+
+“På Kapitoliums höjd skall världsförnyaren dyrkas, Krist eller Antikrist, men icke bräckliga mänskor.”
+
+Då hon hade sagt detta, skred hon bort mellan de skräckslagna männen och gick långsamt nedför bergshöjden och försvann.
+
+Men Augustus lät nästa dag strängeligen förbjuda folket att resa honom något tempel på Kapitolium. I dess ställe byggde han där en helgedom åt det nyfödda gudabarnet och kallade den himmelens altare, Ara cœli.`,
+    bookmarks: [
+      { label: "Början", startsWith: "Det var på den tiden" },
+    ],
+  },
+  {
+    id: "brollopsmarschen",
+    title: "Bröllopsmarschen",
+    author: "Selma Lagerlöf",
+    language: "Swedish",
+    engine: "gemini",
+    voice: "Charon",
+    source: "Valda berättelser, edited by Jules Mauritzson, 1915.",
+    content: `Nu skall jag tala om en vacker historia.
+
+För många år sedan skulle det firas ett mycket stort bröllop i Svartsjö socken i Värmland. Det skulle bli kyrkvigsel, och efteråt skulle det hållas gästabud i tre dagar. Och varje dag, som bröllopet varade, skulle det dansas från tidigt på aftonen till långt in på natten.
+
+Då det skulle bli så mycken dans, var det av stor vikt att skaffa en bra spelman, och nämndeman Nils Elofsson, som ställde till bröllopet, gjorde sig nästan mer bekymmer över detta än över något annat. Den spelmannen, som fanns i Svartsjö, ville han nämligen inte kalla. Han hette Jan Öster, och nämndemannen visste nog, att han hade ett ganska stort rykte, men han var så fattig, att han ibland kom till bröllop i söndersliten tröja och utan skor på fötterna. Och en sådan trashank ville inte nämndemannen se i spetsen för brudtåget.
+
+Äntligen beslöt han sig för att skicka bud till en karl från Jössehärad, som vanligen kallades Spelar-Mårten, och fråga honom om han ville komma och spela på bröllopet.
+
+Spelar-Mårten betänkte sig inte ett ögonblick, utan svarade, att i Svartsjö ville han inte spela, därför att i den socknen bodde en spelman, som var styvare än alla andra, som funnos i Värmland. Då de hade honom, behövde de inte kalla någon annan.
+
+När Nils Elofsson fick detta svar, tog han sig några dagars betänketid, och därpå skickade han bud till en spelman, som bodde i stora Kils socken och hette Olle i Säby, för att fråga om han inte ville komma och spela på hans dotters bröllop.
+
+Men Olle i Säby svarade på samma sätt som Spelar-Mårten. Han bad hälsa till Nils Elofsson, att så länge som det i Svartsjö fanns en så förträfflig spelman som Jan Öster, ville han inte fara dit och spela.
+
+Nils Elofsson tyckte inte om, att spelmännen på detta sättet sökte tvinga på honom den han inte ville ha. Han ansåg nu, att det var en hederssak för honom att få en annan spelman än Jan Öster.
+
+Några dagar efter att han hade fått svar från Olle i Säby, sände han sin dräng till spelman Lars Larsson, som bodde på Ängsgärdet i Ulleruds socken.
+
+Lars Larsson var en välbärgad man, som ägde en vacker gård. Han var klok och betänksam, inte något brushuvud som de andra spelmännen.
+
+Men han som de andra fick genast Jan Öster i tankarna och frågade hur det kom sig, att inte denne skulle spela på bröllopet.
+
+Nils Elofssons dräng tyckte det vara klokast att svara, att eftersom Jan Öster var hemma i Svartsjö, så kunde de där få höra honom alla dagar. Då Nils Elofsson gjorde ett så stort bröllop, ville han bjuda folk på något bättre och rarare.
+
+“Jag tvivlar på att han kan få något bättre”, sade Lars Larsson.
+
+“Nu tänker ni visst svara detsamma som Spelar-Mårten och Olle i Säby”, sade drängen och berättade hur det hade gått honom hos dessa.
+
+Lars Larsson hörde noga på drängens berättelse. Sedan satt han tyst en lång stund och funderade. Till sist gav han ändå ett jakande svar. “Hälsa till husbonden, att jag tackar för bjudningen och skall komma!” sade han till drängen.
+
+Nästa söndag reste alltså Lars Larsson till Svartsjö kyrka. Han körde in på kyrkbacken, just då bröllopsskaran skulle ställa upp sig för att tåga fram till kyrkan.
+
+Han kom åkande i egen schäs med en god häst, han var klädd i svarta klädeskläder och tog fram fiolen ur en blankpolerad låda. Nils Elofsson tog väl emot honom och tyckte, att detta var en spelman, som han kunde ha heder av.
+
+Strax efter att Lars Larsson var anländ, kom också Jan Öster gående upp till kyrkan med fiol under armen. Han gick rakt fram till skaran omkring bruden, alldeles som vore han kallad att komma och spela på bröllopet.
+
+Jan Öster kom i den gamla grå vadmalsjackan, som man hade sett honom bära sedan lång tid tillbaka, men eftersom detta var ett så stort bröllop, hade hustrun gjort några försök att laga hålen vid armbågen och satt stora, gröna lappar över dem. Han var en lång, vacker karl och skulle ha tagit sig ståtlig ut i spetsen för brudskaran, om han inte hade varit så dåligt klädd, och om inte hans ansikte hade varit fårat och utgrävt av bekymmer och hård strid med olyckan.
+
+När Lars Larsson såg Jan Öster komma, tycktes han bli en smula missnöjd. “Jaså, ni har kallat hit Jan Öster också”, sade han halvhögt till nämndeman Nils Elofsson. “Ja, det kan ju inte skada, att vi äro två spelmän på ett så stort bröllop.”
+
+“Jag har visst inte bjudit honom”, bedyrade Nils Elofsson. “Jag förstår inte, varför han har kommit. Vänta bara, så skall jag låta honom veta, att han har ingenting här att göra!”
+
+“Då är det nog någon spektakelmakare, som har bådat honom”, sade Lars Larsson. “Men om ni vill taga mitt råd, så låtsa om ingenting, utan gå och bjud honom vara välkommen! Jag har hört sägas, att han skall vara en hetsig karl, och ingen kan veta om han inte skulle ställa till slagsmål och gräl, ifall ni sade honom, att han inte vore kallad.”
+
+Detta förstod nämndemannen också. Det var ingen tid att börja bråka, då brudtåget höll på att ordna sig på kyrkbacken. Han gick därför fram till Jan Öster och bad honom vara välkommen.
+
+Därpå ställde de båda spelmännen upp sig i spetsen av tåget. Brudparet gick under päll, brudens tärnor och riddare vandrade par om par, och efter dem kommo föräldrarna och släktingarna, så att tåget var både ståtligt och långt.
+
+När allt var i ordning, gick en brudriddare fram till musikanterna och bad dem, att de skulle spela upp brudmarschen.
+
+Båda spelmännen kastade fiolerna upp till hakan, men längre kommo de inte, utan så blevo de stående.
+
+Det var nämligen ett gammalt bruk i Svartsjö, att den förnämste av spelmännen skulle ta upp brudmarschen och anföra spelet.
+
+Brudriddaren såg på Lars Larsson, som om han väntade, att denne skulle börja, men Lars Larsson såg på Jan Öster och sade: “Det är Jan Öster, som skall börja.”
+
+Men det föll inte Jan Öster in, att inte den andre, som var så finklädd som trots en herreman, skulle vara förnämligare än han, som kom i sin slitna vadmalströja rakt ur den usla stugan, där det inte fanns annat än nöd och fattigdom.
+
+“Nej, för all del!” sade han bara. “Nej, för all del!”
+
+Han såg, att brudgummen sträckte fram armen och stötte till Lars Larsson. “Lars Larsson skall börja”, sade han.
+
+När Jan Öster hörde brudgummen säga detta, tog han genast fiolen från hakan och trädde ett steg åt sidan.
+
+Lars Larsson däremot rörde sig inte ur fläcken, utan stod trygg och självbelåten kvar på sin plats. Men inte han heller lyfte stråken.
+
+“Det är Jan Öster, som skall börja”, upprepade han. Han sade orden envist och segt, likt en, som är van att driva sin vilja igenom.
+
+Det blev uppståndelse i skaran över dröjsmålet. Brudens far kom fram och bad Lars Larsson, att han skulle börja. Kyrkvaktarn kom ut i kyrkdörren och vinkade åt dem, att de skulle skynda sig. Prästen stod redan framför altaret och väntade.
+
+“Du får be Jan Öster, att han börjar spela då”, sade Lars Larsson. “Vi spelmän hålla honom för att vara den styvaste ibland oss.”
+
+“Det kan väl så vara”, sade bonden, “men nu hålla vi bönder dig, Lars Larsson, för den duktigaste.”
+
+Också de andra bönderna samlade sig omkring dem. “Seså, börja nu!” sade de. “Prästen väntar ju. Vi bli till spektakel för kyrkfolket.”
+
+Lars Larsson stod där lika seg och dryg som förut. “Jag vet inte, varför folket i den här församlingen har så mycket emot, att deras egen spelman sättes högst”, sade han.
+
+Men Nils Elofsson var alldeles rasande över att alla på detta sätt ville tvinga Jan Öster på honom. Han gick tätt in på Lars Larsson och viskade: “Jag förstår, att det är du, som har kallat hit Jan Öster, och att du har ställt till detta för att hedra honom. Men skynda dig nu att spela! Annars skall jag jaga bort den trashanken från kyrkbacken med skam och skada.”
+
+Lars Larsson såg honom rätt i ansiktet och nickade åt honom utan att visa någon vrede. “Ja, ni har rätt i att vi måste få ett slut på detta”, sade han.
+
+Han vinkade åt Jan Öster, att denne skulle komma tillbaka till sin förra plats. Därpå gick han själv ett par steg framåt och vände sig om, så att alla kunde se honom. Så slängde han stråken långt ifrån sig, drog upp sin slidkniv och skar av alla fyra fiolsträngarna, som sprungo av med en skarp klang.
+
+“Inte skall det sägas om mig, att jag räknar mig för mer än Jan Öster”, sade han.
+
+Men det förhöll sig så, att Jan Öster sedan trenne år gick och grubblade på en låt, som han kände bodde inom honom färdig, fast han inte kunde få fram den över strängarna, därför att han alltid därhemma gick bunden i gråa bekymmer och det aldrig hände honom varken stort eller smått, som lyfte honom över det dagliga slitet. Men när han hörde Lars Larssons strängar springa, kastade han huvudet tillbaka och drog in luft i lungorna. Ansiktsdragen voro spända, som om han lyssnade efter något, som kom till honom från ett avlägset fjärran, och så började han spela. Ty den låten, som han hade grubblat över i tre år, stod nu på en gång klar för honom, och medan dess toner klingade, gick han med stolta steg ner mot kyrkan. Och brudskaran hade aldrig förr hört en sådan låt. Den tog dem med sig med en sådan fart, att inte en gång Nils Elofsson tänkte på att hålla sig stilla. Och alla voro så glada både åt Jan Öster och Lars Larsson, att hela följet kom med tårade ögon in i kyrkan.`,
+    bookmarks: [
+      { label: "Början", startsWith: "Nu skall jag tala om en vacker historia." },
     ],
   },
 ];

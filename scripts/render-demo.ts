@@ -1,10 +1,12 @@
-// Records the sample stories with a local Kokoro server, so visitors hear them without a server.
-//   npm run kokoro            (in another terminal, or docker compose up)
-//   npm run render:demo       KOKORO_BASE_URL and KOKORO_MODEL as in .env
+// Records the sample stories, so visitors hear them without a server.
+//   Kokoro stories: npm run kokoro (or docker compose up), KOKORO_BASE_URL and KOKORO_MODEL as in .env.
+//   Gemini stories: npm run dev with GEMINI_API_KEY set; SAGIA_URL points at it (default http://127.0.0.1:3000).
+//     Gemini costs money per clip, so the run stops at the first error instead of retrying.
+//   npm run render:demo
 // Output: public/demo/kokoro/<story>/<n>.mp3, voice previews and manifest.json.
 // The run resumes: a clip whose file already exists for the same text and voice is kept.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DEMO_STORIES } from "../src/data/demoStories";
@@ -14,6 +16,7 @@ import { getNextTextChunk } from "../src/utils/textChunking";
 import { fingerprintText, sanitizeTtsText } from "../src/utils/ttsText";
 
 const BASE = process.env.KOKORO_BASE_URL || "http://127.0.0.1:8880";
+const SAGIA = process.env.SAGIA_URL || "http://127.0.0.1:3000";
 const MODEL = process.env.KOKORO_MODEL || "mlx-community/Kokoro-82M-bf16";
 const OUT = join(process.cwd(), "public/demo/kokoro");
 const MANIFEST = join(OUT, "manifest.json");
@@ -23,7 +26,7 @@ const MAX_CPS = 25;
 
 interface Manifest {
   version: 1;
-  stories: Record<string, { voice: string; fingerprint: string; chunks: [number, number][] }>;
+  stories: Record<string, { engine: "kokoro" | "gemini"; voice: string; fingerprint: string; chunks: [number, number][] }>;
   files: Record<string, string>;
 }
 
@@ -42,19 +45,68 @@ function wavSeconds(buf: Buffer): number {
   return bytes / (rate * 2);
 }
 
-async function renderClip(text: string, voice: string, file: string): Promise<string> {
-  const key = await hashCacheKey("kokoro", voice, 1, text);
+function pcmToWav(pcm: Buffer, rate: number): Buffer {
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(36 + pcm.length, 4);
+  header.write("WAVE", 8);
+  header.write("fmt ", 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(rate, 24);
+  header.writeUInt32LE(rate * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write("data", 36);
+  header.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([header, pcm]);
+}
+
+async function synthesise(engine: "kokoro" | "gemini", text: string, voice: string, file: string): Promise<Buffer> {
+  if (engine === "kokoro") {
+    const res = await fetch(`${BASE}/v1/audio/speech`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: MODEL, input: text, voice, lang_code: voice.charAt(0), speed: 1, response_format: "wav" }),
+    });
+    if (!res.ok) throw new Error(`Kokoro returned ${res.status} for ${file}`);
+    return Buffer.from(await res.arrayBuffer());
+  }
+  // The free Gemini tier allows a few requests a minute; wait between clips instead of retrying.
+  await new Promise((r) => setTimeout(r, Number(process.env.GEMINI_GAP_MS ?? 21000)));
+  const res = await fetch(`${SAGIA}/api/tts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, voice }),
+  });
+  const data = (await res.json()) as { base64Audio?: string; mimeType?: string; tokenCount?: number; error?: string };
+  if (!res.ok || !data.base64Audio) throw new Error(`Gemini returned ${res.status} for ${file}: ${data.error ?? "no audio"}`);
+  geminiTokens += data.tokenCount ?? 0;
+  const bytes = Buffer.from(data.base64Audio, "base64");
+  if ((data.mimeType ?? "").startsWith("audio/wav")) return bytes;
+  const rate = Number((data.mimeType ?? "").match(/rate=(\d+)/)?.[1] ?? 24000);
+  return pcmToWav(bytes, rate);
+}
+
+let geminiTokens = 0;
+
+// Each clip is named after its cache key, so a changed clip gets a new address and no browser or CDN
+// can serve an old recording for new text.
+async function renderClip(engine: "kokoro" | "gemini", text: string, voice: string, folder: string): Promise<string> {
+  const key = await hashCacheKey(engine, voice, 1, text);
+  const file = `${folder}/${key}.mp3`;
   const target = join(OUT, file);
   usedFiles.add(file);
   if (manifest.files[key] === file && existsSync(target)) return key;
+  const earlier = manifest.files[key] && join(OUT, manifest.files[key]);
+  if (earlier && earlier !== target && existsSync(earlier)) {
+    renameSync(earlier, target);
+    manifest.files[key] = file;
+    return key;
+  }
 
-  const res = await fetch(`${BASE}/v1/audio/speech`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: MODEL, input: text, voice, lang_code: voice.charAt(0), speed: 1, response_format: "wav" }),
-  });
-  if (!res.ok) throw new Error(`Kokoro returned ${res.status} for ${file}`);
-  const wav = Buffer.from(await res.arrayBuffer());
+  const wav = await synthesise(engine, text, voice, file);
   const seconds = wavSeconds(wav);
   const cps = text.length / seconds;
   if (cps < MIN_CPS || cps > MAX_CPS) warnings.push(`${file}: ${cps.toFixed(1)} characters a second (${seconds.toFixed(1)} s for ${text.length} characters)`);
@@ -89,20 +141,22 @@ for (const story of DEMO_STORIES) {
     const text = sanitizeTtsText(chunk.text);
     const n = chunks.length;
     process.stdout.write(`${story.id} ${n + 1}\r`);
-    await renderClip(text, story.kokoroVoice, `${story.id}/${String(n).padStart(3, "0")}.mp3`);
+    await renderClip(story.engine, text, story.voice, story.id);
     chunks.push([chunk.startPos, chunk.endPos]);
     pos = chunk.endPos;
     first = false;
   }
-  manifest.stories[story.id] = { voice: story.kokoroVoice, fingerprint: fingerprintText(story.content), chunks };
+  manifest.stories[story.id] = { engine: story.engine, voice: story.voice, fingerprint: fingerprintText(story.content), chunks };
   writeFileSync(MANIFEST, JSON.stringify(manifest));
-  console.log(`${story.id}: ${chunks.length} clips in ${story.kokoroVoice}`);
+  console.log(`${story.id}: ${chunks.length} clips in ${story.voice}`);
 
-  const sample = sanitizeTtsText(previewSentence(story.content));
-  for (const voice of voicesForLanguage(story.language)) {
-    await renderClip(sample, voice, `${story.id}/preview-${voice}.mp3`);
+  if (story.engine === "kokoro") {
+    const sample = sanitizeTtsText(previewSentence(story.content));
+    for (const voice of voicesForLanguage(story.language)) {
+      await renderClip("kokoro", sample, voice, story.id);
+    }
+    console.log(`${story.id}: voice previews done`);
   }
-  console.log(`${story.id}: voice previews done`);
 }
 
 for (const [key, file] of Object.entries(manifest.files)) {
@@ -114,6 +168,7 @@ for (const [key, file] of Object.entries(manifest.files)) {
 writeFileSync(MANIFEST, JSON.stringify(manifest));
 rmSync(scratch, { recursive: true, force: true });
 
+if (geminiTokens) console.log(`Gemini used ${geminiTokens} tokens in this run.`);
 if (warnings.length) {
   console.log(`\n${warnings.length} clips to listen to before release:`);
   for (const w of warnings) console.log(`  ${w}`);

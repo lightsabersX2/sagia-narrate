@@ -32,6 +32,8 @@ export default defineConfig({
       workbox: {
         // App shell only. Demo audio is cached on first play instead of on install.
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+        // The in-browser Kokoro worker is opt-in and over 2 MB, so it loads on demand instead of being precached.
+        globIgnores: ["**/kokoroWorker-*.js"],
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {

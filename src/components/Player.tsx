@@ -91,7 +91,14 @@ import {
 import { AudioCacheStats } from "../services/audioCacheDb";
 import { IS_STATIC_DEMO, demoChunkAt, getDemoRecording, loadDemoManifest } from "../services/demoAudio";
 import { DEMO_STORIES } from "../data/demoStories";
+import {
+  BROWSER_KOKORO_DOWNLOAD_MB,
+  enableBrowserKokoro,
+  isBrowserKokoroEnabled,
+  onBrowserKokoroProgress,
+} from "../services/browserKokoro";
 import { getNextTextChunk, TextChunk } from "../utils/textChunking";
+import { estimateWordTimeline, TimedWord, wordAtRatio } from "../utils/wordTiming";
 import { parseChapters, getChapterAtPosition, Chapter } from "../utils/chapters";
 import {
   getGlobalLexicon,
@@ -210,10 +217,19 @@ export function Player({
   const [isBuffering, setIsBuffering] = useState(false);
   const [playbackRate, setPlaybackRate] = useState<number>(initialVoicePrefs.playbackRate);
   const [error, setError] = useState<string | null>(null);
-  const [fallbackNotice, setFallbackNotice] = useState<{ title: string; body: string; short: string } | null>(null);
+  const [fallbackNotice, setFallbackNotice] = useState<{
+    title: string;
+    body: string;
+    short: string;
+    offerBrowserKokoro?: boolean;
+  } | null>(null);
+  const [browserKokoro, setBrowserKokoro] = useState({ loaded: 0, total: 0, ready: false, error: undefined as string | undefined });
+  useEffect(() => onBrowserKokoroProgress(setBrowserKokoro), []);
   const [demoReady, setDemoReady] = useState(false);
   const activeClipRateRef = useRef<number | null>(null);
   const fellBackFromDemoRef = useRef(false);
+  const activeClipRef = useRef<{ startPos: number; endPos: number; timeline: TimedWord[] } | null>(null);
+  const lastWordStartRef = useRef<number | null>(null);
   const [currentPos, setCurrentPos] = useState(story.lastReadPosition ?? 0);
   const [scrubPos, setScrubPos] = useState<number | null>(null);
   const scrubberRef = useRef<HTMLDivElement | null>(null);
@@ -489,15 +505,20 @@ export function Player({
   useEffect(() => {
     if (!IS_STATIC_DEMO || !demoReady) return;
     const rec = getDemoRecording(story.id, story.content);
-    if (rec && fellBackFromDemoRef.current && voiceSourceRef.current === "device") {
+    if (!rec) return;
+    if (voiceSourceRef.current !== rec.engine) {
       fellBackFromDemoRef.current = false;
-      voiceSourceRef.current = "kokoro";
-      setVoiceSource("kokoro");
+      voiceSourceRef.current = rec.engine;
+      setVoiceSource(rec.engine);
       setFallbackNotice(null);
     }
-    if (rec && selectedKokoroVoiceRef.current !== rec.voice) {
+    if (rec.engine === "kokoro" && selectedKokoroVoiceRef.current !== rec.voice) {
       selectedKokoroVoiceRef.current = rec.voice;
       setSelectedKokoroVoice(rec.voice);
+    }
+    if (rec.engine === "gemini" && selectedGeminiVoiceRef.current !== rec.voice) {
+      selectedGeminiVoiceRef.current = rec.voice;
+      setSelectedGeminiVoice(rec.voice);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [story.id, demoReady]);
@@ -542,6 +563,25 @@ export function Player({
     },
     [],
   );
+
+  // Audio clips carry no word timings, so the word being read is estimated from the clip's progress.
+  useEffect(() => {
+    if (!isPlaying || highlightMode !== "word") return;
+    let frame = 0;
+    const tick = () => {
+      frame = requestAnimationFrame(tick);
+      const audio = audioRef.current;
+      const clip = activeClipRef.current;
+      if (!audio || !clip || audio.paused || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      if (isScrubbingRef.current || isPlayingOfflineRef.current) return;
+      const word = wordAtRatio(clip.timeline, audio.currentTime / audio.duration);
+      if (!word || word.start === lastWordStartRef.current) return;
+      lastWordStartRef.current = word.start;
+      highlightChunk(clip.startPos, clip.endPos, clip.startPos + word.start, clip.startPos + word.end);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [isPlaying, highlightMode, highlightChunk]);
 
   const updateReadPosition = useCallback((pos: number) => {
     const currentStory = storyRef.current;
@@ -678,6 +718,12 @@ export function Player({
       isUnlockingAudioRef.current = false;
       audioRef.current.src = next.url;
       activeClipRateRef.current = next.playbackRate ?? null;
+      activeClipRef.current = {
+        startPos: next.startPos,
+        endPos: next.endPos,
+        timeline: estimateWordTimeline(next.originalText),
+      };
+      lastWordStartRef.current = null;
       audioRef.current.playbackRate =
         next.playbackRate ?? (voiceSourceRef.current === "kokoro" ? 1 : playbackRateRef.current);
       audioRef.current
@@ -723,12 +769,14 @@ export function Player({
         };
       }
     } else {
+      const engine = voiceSourceRef.current;
       chunk =
-        (voiceSourceRef.current === "kokoro" &&
+        (engine !== "device" &&
           demoChunkAt(
             currentStory.id,
             currentStory.content,
-            selectedKokoroVoiceRef.current,
+            engine,
+            engine === "kokoro" ? selectedKokoroVoiceRef.current : selectedGeminiVoiceRef.current,
             nextBufferPosRef.current,
           )) ||
         getNextTextChunk(currentStory.content, nextBufferPosRef.current, isFirstChunk);
@@ -850,7 +898,7 @@ export function Player({
 
       const isQuotaError = err instanceof TtsError && err.isQuotaError;
       const isDemoMiss = err instanceof TtsError && err.isDemoMiss;
-      if ((isQuotaError && voiceSourceRef.current === "gemini") || isDemoMiss) {
+      if ((isQuotaError && !IS_STATIC_DEMO && voiceSourceRef.current === "gemini") || isDemoMiss) {
         switchedToOffline = true;
         voiceSourceRef.current = "device";
         setVoiceSource("device");
@@ -860,7 +908,8 @@ export function Player({
             ? {
                 title: "Switched to your device's voices",
                 body: err.message,
-                short: "Kokoro has no recording here, so your device's voice reads on.",
+                short: "There is no recording here, so your device's voice reads on.",
+                offerBrowserKokoro: currentSource === "kokoro" && !isBrowserKokoroEnabled(),
               }
             : {
                 title: "Gemini Cloud quota reached",
@@ -1178,6 +1227,19 @@ export function Player({
     },
     [isPlaying, stopPlayback, stopPreview],
   );
+
+  const handleUseBrowserKokoro = () => {
+    enableBrowserKokoro();
+    setFallbackNotice(null);
+    fellBackFromDemoRef.current = false;
+    if (!/^[ab][fm]_/.test(selectedKokoroVoiceRef.current)) {
+      selectedKokoroVoiceRef.current = "af_heart";
+      setSelectedKokoroVoice("af_heart");
+    }
+    voiceSourceRef.current = "kokoro";
+    setVoiceSource("kokoro");
+    stopPlayback();
+  };
 
   const handleVoiceSourceSwitch = (nextSource: VoiceEngine) => {
     if (nextSource === voiceSource) return;
@@ -1556,7 +1618,7 @@ export function Player({
   const handleTestPronunciation = (spokenText: string) => {
     stopPreview();
     // The web build has recordings of whole stories only, so single words use the device voice.
-    if (voiceSource === "device" || (IS_STATIC_DEMO && voiceSource === "kokoro")) {
+    if (voiceSource === "device" || IS_STATIC_DEMO) {
       if (typeof window === "undefined" || !window.speechSynthesis) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(spokenText);
@@ -1768,6 +1830,14 @@ export function Player({
             )}
           </AnimatePresence>
 
+          {!browserKokoro.ready && browserKokoro.total > 0 && !browserKokoro.error && (
+            <div
+              role="status"
+              className="mx-auto w-full max-w-xl text-xs text-text-burgundy bg-surface-high/95 backdrop-blur-md border border-text-burgundy/10 rounded-2xl px-3.5 py-2 shadow-lg"
+            >
+              Downloading Kokoro to this browser: {Math.round((browserKokoro.loaded / browserKokoro.total) * 100)}%
+            </div>
+          )}
           {/* Compact floating alert strip if collapsed and an error / quota switch happens */}
           {!dockExpanded && (error || fallbackNotice) && (
             <div className="mx-auto w-full max-w-xl animate-slideUp">
@@ -1792,6 +1862,16 @@ export function Player({
                   className="flex items-center justify-between gap-2 text-xs text-amber-900 bg-amber-50/95 backdrop-blur-md border border-amber-200/70 rounded-2xl px-3.5 py-2 shadow-lg"
                 >
                   <span className="truncate">{fallbackNotice?.short}</span>
+                  {fallbackNotice?.offerBrowserKokoro && (
+                    <button
+                      type="button"
+                      onClick={handleUseBrowserKokoro}
+                      title={`Downloads the Kokoro model once, about ${BROWSER_KOKORO_DOWNLOAD_MB} MB. English voices only.`}
+                      className="shrink-0 underline font-semibold cursor-pointer"
+                    >
+                      Use Kokoro in This Browser
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setFallbackNotice(null)}
@@ -1833,7 +1913,12 @@ export function Player({
                           { id: "device", label: "Device (Offline)" },
                         ] as const
                       )
-                        .filter((opt) => !IS_STATIC_DEMO || opt.id !== "gemini")
+                        .filter(
+                          (opt) =>
+                            !IS_STATIC_DEMO ||
+                            opt.id !== "gemini" ||
+                            getDemoRecording(story.id, story.content)?.engine === "gemini",
+                        )
                         .map((opt) => (
                         <button
                           key={opt.id}
@@ -1969,6 +2054,21 @@ export function Player({
                       </button>
                     </div>
                     <p className="text-amber-800/90">{fallbackNotice.body}</p>
+                    {fallbackNotice.offerBrowserKokoro && (
+                      <button
+                        type="button"
+                        onClick={handleUseBrowserKokoro}
+                        className="self-start mt-1 px-3 py-1.5 rounded-full bg-white border border-amber-300 font-semibold text-amber-900 hover:bg-amber-100 cursor-pointer"
+                      >
+                        Use Kokoro in This Browser
+                      </button>
+                    )}
+                    {fallbackNotice.offerBrowserKokoro && (
+                      <p className="text-amber-800/80">
+                        Your browser downloads the Kokoro model once, about {BROWSER_KOKORO_DOWNLOAD_MB} MB, from Hugging Face.
+                        English voices only. Your text stays on this device.
+                      </p>
+                    )}
                   </div>
                 )}
 
