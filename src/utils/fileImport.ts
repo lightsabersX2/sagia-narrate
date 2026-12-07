@@ -129,6 +129,78 @@ function extractReadableTextFromHtml(html: string): string {
   return blocks.join("\n\n").trim();
 }
 
+
+/**
+ * Adds an EPUB table-of-contents title as a "# " heading when a spine section does not
+ * already start with a heading of its own, so chapter navigation finds it.
+ */
+export function withTocHeading(sectionText: string, tocTitle: string | undefined): string {
+  const title = (tocTitle ?? "").replace(/\s+/g, " ").trim();
+  if (!title || /^#{1,3}\s/.test(sectionText)) return sectionText;
+  const firstLine = sectionText.split("\n", 1)[0].trim();
+  if (firstLine.toLowerCase() === title.toLowerCase()) {
+    return `# ${firstLine}${sectionText.slice(sectionText.indexOf(firstLine) + firstLine.length)}`;
+  }
+  return `# ${title}\n\n${sectionText}`;
+}
+
+/** Reads chapter titles from an EPUB 3 nav document or an EPUB 2 NCX file, keyed by full zip path. */
+async function readEpubToc(
+  bytes: Uint8Array,
+  entries: Map<string, ZipEntryMeta>,
+  opfDoc: Document,
+  opfDir: string,
+): Promise<Map<string, string>> {
+  const titles = new Map<string, string>();
+  const parser = new DOMParser();
+  const add = (baseDir: string, href: string | null, label: string | null | undefined) => {
+    const text = (label ?? "").replace(/\s+/g, " ").trim();
+    if (!href || !text) return;
+    const path = resolveRelativePath(baseDir, href);
+    if (!titles.has(path)) titles.set(path, text);
+  };
+  const dirOf = (path: string) => (path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "");
+
+  try {
+    const navItem = Array.from(opfDoc.querySelectorAll("manifest > item")).find((item) =>
+      (item.getAttribute("properties") ?? "").split(/\s+/).includes("nav"),
+    );
+    if (navItem?.getAttribute("href")) {
+      const navPath = resolveRelativePath(opfDir, navItem.getAttribute("href")!);
+      const navEntry = entries.get(navPath);
+      if (navEntry) {
+        const navDoc = parser.parseFromString(await readZipEntryText(bytes, navEntry), "application/xhtml+xml");
+        const navs = Array.from(navDoc.getElementsByTagName("nav"));
+        const toc =
+          navs.find((nav) => (nav.getAttribute("epub:type") ?? nav.getAttributeNS("*", "type") ?? "").includes("toc")) ??
+          navs[0];
+        toc?.querySelectorAll("a[href]").forEach((a) => add(dirOf(navPath), a.getAttribute("href"), a.textContent));
+      }
+    }
+
+    if (titles.size === 0) {
+      const ncxItem = Array.from(opfDoc.querySelectorAll("manifest > item")).find(
+        (item) => item.getAttribute("media-type") === "application/x-dtbncx+xml",
+      );
+      if (ncxItem?.getAttribute("href")) {
+        const ncxPath = resolveRelativePath(opfDir, ncxItem.getAttribute("href")!);
+        const ncxEntry = entries.get(ncxPath);
+        if (ncxEntry) {
+          const ncxDoc = parser.parseFromString(await readZipEntryText(bytes, ncxEntry), "application/xml");
+          Array.from(ncxDoc.getElementsByTagNameNS("*", "navPoint")).forEach((point) => {
+            const label = point.getElementsByTagNameNS("*", "text")[0]?.textContent;
+            const src = point.getElementsByTagNameNS("*", "content")[0]?.getAttribute("src") ?? null;
+            add(dirOf(ncxPath), src, label);
+          });
+        }
+      }
+    }
+  } catch {
+    // A broken table of contents should never stop the book from importing.
+  }
+  return titles;
+}
+
 async function importEpub(file: File): Promise<ImportedDocument> {
   const buffer = await file.arrayBuffer();
   const bytes = new Uint8Array(buffer);
@@ -188,6 +260,8 @@ async function importEpub(file: File): Promise<ImportedDocument> {
     if (idref) spineIds.push(idref);
   });
 
+  const tocTitles = await readEpubToc(bytes, entries, opfDoc, opfDir);
+
   const sections: string[] = [];
   for (const id of spineIds) {
     const item = manifestMap.get(id);
@@ -203,7 +277,7 @@ async function importEpub(file: File): Promise<ImportedDocument> {
     const xhtml = await readZipEntryText(bytes, entry);
     const sectionText = extractReadableTextFromHtml(xhtml);
     if (sectionText.length > 0) {
-      sections.push(sectionText);
+      sections.push(withTocHeading(sectionText, tocTitles.get(fullPath)));
     }
   }
 
