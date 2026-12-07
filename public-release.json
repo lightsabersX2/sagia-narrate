@@ -38,6 +38,13 @@
     },
     {
       "paths": [
+        "public/icons/**"
+      ],
+      "origin": "own",
+      "note": "Placeholder app icons, plain plum squares, until the Sagia logo is chosen."
+    },
+    {
+      "paths": [
         "src/data/demoStories.ts"
       ],
       "origin": "third-party",
