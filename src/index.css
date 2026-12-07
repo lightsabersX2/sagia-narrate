@@ -1,0 +1,339 @@
+@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/lora";
+@import "@fontsource-variable/lora/wght-italic.css";
+@import "@fontsource-variable/playfair-display";
+@import "@fontsource-variable/playfair-display/wght-italic.css";
+@import "@fontsource-variable/jetbrains-mono";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Lora Variable", ui-serif, Georgia, serif;
+  --font-display: "Playfair Display Variable", "Lora Variable", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+
+  --color-bg-beige: var(--sagia-bg);
+  --color-surface-gray: var(--sagia-surface);
+  --color-surface-high: var(--sagia-surface-high);
+  --color-card-bg: var(--sagia-card);
+  --color-accent-lavender: var(--sagia-lavender);
+  --color-accent-lime: var(--sagia-emerald);
+  --color-accent-coral: var(--sagia-coral);
+  --color-primary-container: var(--sagia-primary-container);
+  --color-on-primary-container: var(--sagia-on-primary-container);
+  --color-secondary-container: var(--sagia-secondary-container);
+  --color-on-secondary-container: var(--sagia-on-secondary-container);
+  --color-coral-container: var(--sagia-coral-container);
+  --color-on-coral-container: var(--sagia-on-coral-container);
+  --color-text-burgundy: var(--sagia-ink);
+  --color-text-burgundy-light: var(--sagia-ink-muted);
+}
+
+/* Default Material 3 Expressive tonal palette — Plum & Coral:
+   Neutral alabaster canvas + rich aubergine plum primary + warm terracotta coral hero accent */
+:root {
+  --sagia-bg: #f6f2f7;
+  --sagia-surface: #ece5f0;
+  --sagia-surface-high: #e1d7e7;
+  --sagia-card: #fcfafd;
+
+  --sagia-emerald: #5b3570;
+  --sagia-emerald-bright: #6d4285;
+  --sagia-on-emerald: #fdfaff;
+
+  --sagia-primary-container: #e7d7f2;
+  --sagia-on-primary-container: #291038;
+
+  --sagia-secondary-container: #e4d8e8;
+  --sagia-on-secondary-container: #311e38;
+
+  --sagia-coral: #e8845c;
+  --sagia-coral-hover: #dd744b;
+  --sagia-on-coral: #2c1108;
+  --sagia-coral-container: #fbe0d4;
+  --sagia-on-coral-container: #3a1609;
+
+  --sagia-lavender: #7c5696;
+
+  --sagia-word-pill: rgba(232, 132, 92, 0.28);
+  --sagia-word-pill-border: #d96f46;
+
+  --sagia-ink: #231629;
+  --sagia-ink-muted: #5e4a67;
+  color-scheme: light;
+}
+
+html.dark {
+  --sagia-bg: #151019;
+  --sagia-surface: #201927;
+  --sagia-surface-high: #2b2234;
+  --sagia-card: #261e2e;
+
+  --sagia-emerald: #dab9ff;
+  --sagia-emerald-bright: #e5cdff;
+  --sagia-on-emerald: #30114a;
+
+  --sagia-primary-container: #432b59;
+  --sagia-on-primary-container: #f4e4ff;
+
+  --sagia-secondary-container: #3b2d45;
+  --sagia-on-secondary-container: #f0dcf7;
+
+  --sagia-coral: #f0936e;
+  --sagia-coral-hover: #f6a382;
+  --sagia-on-coral: #2e1006;
+  --sagia-coral-container: #522a1d;
+  --sagia-on-coral-container: #ffe0d4;
+
+  --sagia-lavender: #c9a4f5;
+
+  --sagia-word-pill: rgba(240, 147, 110, 0.28);
+  --sagia-word-pill-border: #f0936e;
+
+  --sagia-ink: #f4ecf8;
+  --sagia-ink-muted: #c6b3cf;
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--sagia-bg);
+  color: var(--sagia-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+h4,
+h5,
+h6 {
+  font-family: var(--font-serif);
+}
+
+/* Primary M3 accent ink contrast */
+.bg-accent-lime {
+  color: var(--sagia-on-emerald);
+}
+.bg-accent-lime svg {
+  color: var(--sagia-on-emerald);
+}
+.bg-accent-lime .fill-text-burgundy {
+  fill: var(--sagia-on-emerald);
+}
+
+/* Warm ivory substitution in light mode so cards harmonize with beige paper */
+:root .bg-white {
+  background-color: var(--sagia-card);
+}
+
+/* Comprehensive dark-mode surface overrides so light utilities never look bright gray */
+html.dark .bg-white {
+  background-color: var(--sagia-card);
+}
+html.dark .bg-white\/95 {
+  background-color: color-mix(in srgb, var(--sagia-card) 96%, transparent);
+}
+html.dark .bg-white\/90 {
+  background-color: color-mix(in srgb, var(--sagia-card) 92%, transparent);
+}
+html.dark .bg-white\/80 {
+  background-color: color-mix(in srgb, var(--sagia-card) 82%, transparent);
+}
+html.dark .bg-white\/70 {
+  background-color: color-mix(in srgb, var(--sagia-card) 72%, transparent);
+}
+html.dark .bg-white\/60 {
+  background-color: color-mix(in srgb, var(--sagia-card) 62%, transparent);
+}
+html.dark .bg-white\/50 {
+  background-color: color-mix(in srgb, var(--sagia-card) 52%, transparent);
+}
+html.dark .bg-white\/40 {
+  background-color: color-mix(in srgb, var(--sagia-card) 42%, transparent);
+}
+html.dark .hover\:bg-white:hover,
+html.dark .hover\:bg-white\/90:hover {
+  background-color: #34293f;
+}
+html.dark .hover\:bg-white\/50:hover {
+  background-color: rgba(52, 41, 63, 0.65);
+}
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/70,
+html.dark .bg-amber-50\/95 {
+  background-color: rgba(146, 64, 14, 0.28);
+}
+html.dark .text-amber-900,
+html.dark .text-amber-800\/90 {
+  color: #fde68a;
+}
+html.dark .bg-amber-100 {
+  background-color: rgba(217, 119, 6, 0.3);
+}
+html.dark .border-amber-200\/50,
+html.dark .border-amber-200\/60,
+html.dark .border-amber-200\/70 {
+  border-color: rgba(251, 191, 36, 0.28);
+}
+html.dark .bg-red-50,
+html.dark .bg-red-50\/95 {
+  background-color: rgba(153, 27, 27, 0.28);
+}
+html.dark .text-red-600 {
+  color: #fca5a5;
+}
+html.dark .bg-accent-lavender {
+  color: #21102e;
+}
+html.dark .ring-white {
+  --tw-ring-color: var(--sagia-card);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--sagia-lavender) 45%, transparent);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--sagia-emerald);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes sentenceGlow {
+  from {
+    background-color: transparent;
+  }
+  to {
+    background-color: color-mix(in srgb, var(--sagia-lavender) 18%, transparent);
+  }
+}
+
+.sagia-sentence-active {
+  background-color: color-mix(in srgb, var(--sagia-lavender) 18%, transparent);
+  border-radius: 6px;
+  padding: 1px 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: sentenceGlow 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: background-color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sagia-sentence-subtle {
+  background-color: color-mix(in srgb, var(--sagia-lavender) 10%, transparent);
+  border-radius: 6px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sagia-word-pill {
+  position: absolute;
+  pointer-events: none;
+  background-color: var(--sagia-word-pill);
+  border-bottom: 2px solid var(--sagia-word-pill-border);
+  border-radius: 6px;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--sagia-coral) 26%, transparent);
+  transition:
+    transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+  will-change: transform, width, height;
+}
+
+@keyframes tappedWordPop {
+  0% {
+    background-color: color-mix(in srgb, var(--sagia-coral) 48%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--sagia-coral) 20%, transparent);
+  }
+  100% {
+    background-color: var(--sagia-word-pill);
+    box-shadow: 0 2px 10px color-mix(in srgb, var(--sagia-coral) 28%, transparent);
+  }
+}
+
+.sagia-tapped-word {
+  background-color: var(--sagia-word-pill);
+  border-bottom: 2px solid var(--sagia-word-pill-border);
+  border-radius: 6px;
+  padding: 1px 3px;
+  margin: -1px -3px;
+  font-weight: 600;
+  color: var(--sagia-ink);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: tappedWordPop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Material 3 Expressive Floating Bottom Audio Dock */
+.sagia-floating-dock {
+  background-color: color-mix(in srgb, var(--sagia-card) 93%, transparent);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  box-shadow:
+    0 18px 46px -12px color-mix(in srgb, var(--sagia-ink) 16%, transparent),
+    0 3px 12px -3px color-mix(in srgb, var(--sagia-ink) 8%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--sagia-ink) 6%, transparent);
+}
+
+html.dark .sagia-floating-dock {
+  background-color: color-mix(in srgb, var(--sagia-surface) 94%, transparent);
+  box-shadow:
+    0 20px 52px -12px rgba(0, 0, 0, 0.72),
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+@keyframes slideUpSheet {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slideUp {
+  animation: slideUpSheet 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes eqBounce {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.sagia-eq-bar {
+  transform-origin: bottom;
+  animation: eqBounce 0.9s ease-in-out infinite;
+}

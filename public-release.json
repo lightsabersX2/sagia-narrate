@@ -1,0 +1,50 @@
+{
+  "repo": "lightsabersX2/sagia-narrate",
+  "licence": "Apache-2.0",
+  "notices": "THIRD_PARTY_NOTICES.md",
+  "origins": [
+    {
+      "paths": [
+        ".gitignore",
+        ".dockerignore",
+        ".env.example",
+        "AGENT_HANDOFF.md",
+        "Dockerfile",
+        "LICENSE",
+        "README.md",
+        "ROADMAP.md",
+        "THIRD_PARTY_NOTICES.md",
+        "docker-compose.yml",
+        "index.html",
+        "package.json",
+        "package-lock.json",
+        "public-release.json",
+        "server.ts",
+        "tsconfig.json",
+        "vite.config.ts",
+        "src/**",
+        "scripts/*",
+        "tests/*",
+        ".github/workflows/*"
+      ],
+      "origin": "own"
+    },
+    {
+      "paths": [
+        "public/demo/**"
+      ],
+      "origin": "own",
+      "note": "Recordings that scripts/render-demo.ts made with Kokoro-82M from the public-domain stories."
+    },
+    {
+      "paths": [
+        "src/data/demoStories.ts"
+      ],
+      "origin": "third-party",
+      "name": "Public-domain stories",
+      "licence": "LicenseRef-PublicDomain",
+      "source": "https://www.gutenberg.org/ebooks/902",
+      "note": "Oscar Wilde, The Happy Prince and Other Tales, 1888, from the source above. Charles Perrault, Le petit Chaperon rouge, 1697, edition of 1902, from https://fr.wikisource.org/wiki/Contes_de_Perrault_(%C3%A9d._1902)/Le_petit_Chaperon_rouge. The Ugly Duckling is a short retelling."
+    }
+  ]
+}

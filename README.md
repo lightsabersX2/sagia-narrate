@@ -1,0 +1,93 @@
+# Sagia Narrate
+
+Sagia Narrate reads stories aloud and highlights each word as it is spoken. Paste a story or open a text file, pick a voice and listen. Sagia Narrate is free, open source under the Apache 2.0 licence and keeps your stories in your own browser.
+
+**Try it in your browser:** [circuitgarden.dev/tools/sagia](https://circuitgarden.dev/tools/sagia/). Three sample stories play straight away with Kokoro voices recorded in advance: The Ugly Duckling, Oscar Wilde's The Happy Prince and Charles Perrault's Le petit Chaperon rouge in French.
+
+## What Sagia Narrate does
+
+- **Reads with highlighting.** Sagia Narrate marks the current word or sentence and keeps it in view.
+- **Helps language learners.** Tap a word to hear it, save words to a glossary for each story and review them with spaced repetition.
+- **Fixes pronunciation.** A pronunciation list tells every voice how to say names and unusual words.
+- **Jumps through long texts.** Sagia Narrate finds chapters, keeps bookmarks and remembers where you stopped.
+- **Exports audio.** Sagia Narrate saves a whole story as one WAV file.
+
+## Voices
+
+Sagia Narrate has three voice engines:
+
+| Engine | Where it runs | What you need |
+|---|---|---|
+| Kokoro | On your own computer | A free local Kokoro server, see below |
+| Gemini Cloud | Google's servers | Your own Gemini API key |
+| Device | Your browser | Nothing |
+
+[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) is an open text-to-speech model under the Apache 2.0 licence. Kokoro speaks American and British English, Spanish, French, Hindi, Italian, Japanese, Brazilian Portuguese and Mandarin Chinese. Kokoro has no Swedish voice.
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) 20 or newer.
+
+```bash
+git clone https://github.com/lightsabersX2/sagia-narrate.git
+cd sagia-narrate
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Open http://localhost:3000. The sample stories play without any other setup.
+
+### Add Kokoro voices on a Mac with Apple Silicon
+
+In a second terminal, start a Kokoro server. The first start downloads the model, about 330 MB, and needs Python 3.10 or newer.
+
+```bash
+npm run kokoro
+```
+
+Then set these two lines in `.env`, restart `npm run dev` and choose Kokoro AI in the player:
+
+```env
+KOKORO_BASE_URL="http://localhost:8880"
+KOKORO_MODEL="mlx-community/Kokoro-82M-bf16"
+```
+
+### Or run everything with Docker
+
+```bash
+docker compose up
+```
+
+Docker starts Sagia Narrate and a [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) server together. Open http://localhost:3000.
+
+### Add Gemini voices
+
+Put your Gemini API key in `.env` as `GEMINI_API_KEY`. The key stays on the server and is never sent to the browser. Google's free tier allows only a few speech requests a day.
+
+## Privacy
+
+- Stories, bookmarks, glossaries and settings stay in your browser's local storage.
+- Kokoro and device voices never send your text off your computer.
+- Gemini voices send the text being read to Google.
+- Looking up a word sends only that word to [dictionaryapi.dev](https://dictionaryapi.dev).
+- The local server listens only on your own computer unless you set `APP_HOST`.
+
+## For developers
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the app with hot reload on port 3000 |
+| `npm run lint` | Type-checks the code |
+| `npm test` | Runs the unit tests |
+| `npm run build` | Builds the app and the server into `dist/` |
+| `npm run build:web` | Builds the static web version, which has no server |
+| `npm run render:demo` | Records the sample stories with a running Kokoro server |
+
+`AGENT_HANDOFF.md` describes the architecture and the rules that keep the app safe. `ROADMAP.md` lists what comes next.
+
+## Licence
+
+Sagia Narrate is released under the [Apache License 2.0](LICENSE). The sample stories are in the public domain. Kokoro-82M and its voices are under the Apache License 2.0. The fonts are under the SIL Open Font License, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Sagia Narrate is made by Adam in Stockholm and is one of the free tools from [Circuit Garden](https://circuitgarden.dev/tools/). Report a problem or suggest an idea in [GitHub Issues](https://github.com/lightsabersX2/sagia-narrate/issues).

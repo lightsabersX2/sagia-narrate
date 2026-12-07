@@ -1,0 +1,18 @@
+# Starts Sagia Narrate and a local Kokoro voice server with one command:
+#   docker compose up
+# Then open http://localhost:3000 and pick Kokoro AI as the engine.
+services:
+  kokoro:
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0
+    ports:
+      - "8880:8880"
+  sagia:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      APP_HOST: 0.0.0.0
+      KOKORO_BASE_URL: http://kokoro:8880
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    depends_on:
+      - kokoro
