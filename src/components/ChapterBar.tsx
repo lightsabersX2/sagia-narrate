@@ -1,18 +1,20 @@
 import React from "react";
 import { ChevronLeft, ChevronRight, ListOrdered } from "lucide-react";
-import { Chapter } from "../utils/chapters";
+import { Chapter, chapterLabelPrefix, chapterNoun, estimateMinutes } from "../utils/chapters";
 
 interface Props {
   chapters: Chapter[];
+  content: string;
   activeChapter: Chapter | null;
   onJumpToChapter: (chapter: Chapter) => void;
 }
 
-export function ChapterBar({ chapters, activeChapter, onJumpToChapter }: Props) {
+export function ChapterBar({ chapters, content, activeChapter, onJumpToChapter }: Props) {
   if (chapters.length <= 1 || !activeChapter) return null;
 
-  const isExplicit = chapters.some((c) => c.isExplicit);
-  const labelPrefix = isExplicit ? "Ch." : "Sec.";
+  const labelPrefix = chapterLabelPrefix(activeChapter);
+  const noun = chapterNoun(activeChapter);
+  const showMinutes = activeChapter.kind === "part";
   const canPrev = activeChapter.index > 0;
   const canNext = activeChapter.index < chapters.length - 1;
 
@@ -22,8 +24,8 @@ export function ChapterBar({ chapters, activeChapter, onJumpToChapter }: Props) 
         type="button"
         onClick={() => canPrev && onJumpToChapter(chapters[activeChapter.index - 1])}
         disabled={!canPrev}
-        aria-label={isExplicit ? "Previous chapter" : "Previous section"}
-        title={isExplicit ? "Previous chapter" : "Previous section"}
+        aria-label={`Previous ${noun}`}
+        title={`Previous ${noun}`}
         className="p-1.5 rounded-xl text-text-burgundy/70 hover:text-text-burgundy hover:bg-white disabled:opacity-30 disabled:hover:bg-transparent transition-colors shrink-0"
       >
         <ChevronLeft size={16} />
@@ -32,7 +34,7 @@ export function ChapterBar({ chapters, activeChapter, onJumpToChapter }: Props) 
       <div className="flex items-center gap-2 flex-1 min-w-0">
         <ListOrdered size={14} className="text-accent-lavender shrink-0" aria-hidden="true" />
         <select
-          aria-label={isExplicit ? "Jump to chapter" : "Jump to section"}
+          aria-label={`Jump to ${noun}`}
           value={activeChapter.index}
           onChange={(e) => {
             const target = chapters[Number(e.target.value)];
@@ -42,7 +44,8 @@ export function ChapterBar({ chapters, activeChapter, onJumpToChapter }: Props) 
         >
           {chapters.map((chapter) => (
             <option key={chapter.index} value={chapter.index}>
-              {labelPrefix} {chapter.index + 1}/{chapters.length}: {chapter.title}
+              {labelPrefix} {chapter.index + 1}/{chapters.length}
+              {showMinutes ? `, about ${estimateMinutes(content.slice(chapter.startPos, chapter.endPos))} min` : ""}: {chapter.title}
             </option>
           ))}
         </select>
@@ -52,8 +55,8 @@ export function ChapterBar({ chapters, activeChapter, onJumpToChapter }: Props) 
         type="button"
         onClick={() => canNext && onJumpToChapter(chapters[activeChapter.index + 1])}
         disabled={!canNext}
-        aria-label={isExplicit ? "Next chapter" : "Next section"}
-        title={isExplicit ? "Next chapter" : "Next section"}
+        aria-label={`Next ${noun}`}
+        title={`Next ${noun}`}
         className="p-1.5 rounded-xl text-text-burgundy/70 hover:text-text-burgundy hover:bg-white disabled:opacity-30 disabled:hover:bg-transparent transition-colors shrink-0"
       >
         <ChevronRight size={16} />
