@@ -11,6 +11,7 @@ export default defineConfig({
     VitePWA({
       // Ask before switching to a new version, so an update never cuts off a story mid-sentence.
       registerType: "prompt",
+      // The icons in public/icons are placeholders until the Sagia logo is chosen.
       includeAssets: ["icons/apple-touch-icon.png", "icons/icon.svg"],
       manifest: {
         name: "Sagia Narrate",
