@@ -317,6 +317,186 @@ Le Loup, la voyant entrer, lui dit en se cachant dans le lit, sous la couverture
       { label: "Chez la mère-grand", startsWith: "Le Loup, la voyant entrer" },
     ],
   },
+  {
+    id: "kejsarens-syn",
+    title: "Kejsarens syn",
+    author: "Selma Lagerlöf",
+    language: "Swedish",
+    engine: "gemini",
+    voice: "Kore",
+    source: "Kristuslegender (1904), from Valda berättelser, edited by Jules Mauritzson, 1915.",
+    content: `Det var på den tiden, då Augustus var kejsare i Rom och Herodes var konung i Jerusalem.
+
+Då hände sig en gång, att en mycket stor och helig natt sänkte sig över jorden. Det var den mörkaste natt, som någon ännu hade sett; man skulle ha kunnat tro, att hela jorden hade råkat in under ett källarvalv. Det var omöjligt att skilja vatten från land, och man kunde inte finna sig till rätta på den kändaste väg. Och det kunde inte vara annorlunda, ty från himmelen kom inte en ljusstråle. Alla stjärnor hade stannat hemma i sina hus, och den väna månen höll sitt ansikte bortvänt.
+
+Och lika djupt som mörkret var även tystnaden och stillheten. Floderna hade stannat i sitt lopp, vinden rörde sig inte, och till och med aspbladen hade upphört att dallra. Hade man gått vid havet, så skulle man ha funnit, att vågen inte mera slog mot stranden, och hade man gått i öknen, skulle sanden inte ha knarrat under ens fot. Allt var förstenat och orörligt för att inte störa den heliga natten. Gräset tordes inte växa, daggen kunde inte falla, och blommorna vågade inte utandas vällukt.
+
+Under denna natt jagade inte rovdjuren, stucko inte ormarna, skällde inte hundarna. Och vad som var ännu härligare, intet av de livlösa tingen skulle ha velat störa nattens helgd genom att låna sig till en ond gärning. Ingen dyrk skulle ha kunnat öppna ett lås, och ingen kniv hade varit i stånd att utgjuta blod.
+
+Just under denna natt kom i Rom en liten skara människor ned från kejsarboningen på Palatinen och tog vägen över Forum upp mot Kapitolium. Under den nyss tilländalupna dagen hade nämligen rådsherrarna frågat kejsaren om han hade något att invända mot att de reste honom ett tempel på Roms heliga berg. Men Augustus hade inte genast lämnat sitt bifall. Han visste inte om det vore gudarna behagligt, att han ägde ett tempel vid sidan av deras, och han hade svarat, att han först genom ett nattligt offer till sin genius ville utforska deras vilja i denna sak. Det var han, som nu, åtföljd av några förtrogna, gick att verkställa detta offer.
+
+Augustus lät föra sig i sin bärstol, ty han var gammal och Kapitoliums långa trappor besvärade honom. Han höll själv buren med duvorna, som han skulle offra. Inga präster eller soldater eller rådsherrar ledsagade honom, utan endast hans närmaste vänner. Fackelbärare gingo före honom liksom för att bana väg in i nattmörkret, och efter honom följde slavar, som buro det trefotade altaret, kolen, knivarna, den heliga elden och allt annat, som behövdes för offringen.
+
+Under vägen språkade kejsaren muntert med sina förtrogna, och därför lade ingen av dem märke till nattens oändliga tystnad och stillhet. Det var först då de på den översta delen av Kapitolium hade nått den tomma plats, vilken var avsedd för det nya templet, som det uppenbarades för dem, att något ovanligt var på färde.
+
+Detta kunde inte vara en natt som alla andra, ty uppe på klippkanten sågo de den underbaraste varelse. De trodde först, att det var en gammal förvriden olivstam, de trodde sedan, att en uråldrig stenbild från Jupiterstemplet hade vandrat ut på klippan. Till sist syntes det dem, att det inte kunde vara någon annan än den gamla sibyllan.
+
+Något så gammalt, så väderbitet och så jättestort hade de aldrig sett. Denna gamla kvinna var skräckinjagande. Om inte kejsaren hade varit där, skulle de alla ha flytt hem till sina bäddar. “Det är hon”, viskade de till varandra, “som räknar år så många, som det finns sandkorn på hennes hemlands kust. Varför är hon utkommen ur sin håla just i natt? Vad bådar hon kejsaren och riket, hon, som skriver sina profetior på trädens blad och vet, att vinden för orakelordet till den, för vilken det är avsett?”
+
+De voro så förskrämda, att de alla skulle ha kastat sig på sina knän med pannan mot jorden, om sibyllan endast hade gjort en rörelse. Men hon satt så stilla, som om hon hade varit livlös. Hon satt nedhukad ytterst på klippranden, och, skuggande ögonen med handen, spejade hon ut i natten. Hon satt där, som hade hon gått upp på kullen för att bättre se något, som tilldrog sig långt borta. Hon kunde då se något, hon, under en sådan natt!
+
+I detsamma märkte kejsaren och alla i hans följe hur djupt mörkret var. Ingen av dem kunde se en handsbredd framför sig. Och vilken stillhet, vilken tystnad! Inte en gång Tiberns dova sorl kunde de höra. Men luften ville kväva dem, kallsvett trängde fram på pannan, och händerna voro stela och maktlösa. De tänkte, att det måtte förestå något förfärligt.
+
+Men ingen ville visa, att han var rädd, utan alla sade till kejsaren, att detta var goda järtecken: hela naturen höll andan för att hälsa en ny gud.
+
+De uppmanade Augustus att skynda med offret och sade, att den gamla sibyllan troligen var uppstigen ur sin håla för att hälsa hans genius.
+
+Men sanningen var, att den gamla sibyllan var så upptagen av en syn, att hon inte ens visste, att Augustus hade kommit upp till Kapitolium.
+
+Hon var bortförd i anden till ett fjärran land, och där tyckte hon sig vandra fram över en stor slätt. I mörkret stötte hon med foten oupphörligen emot något, som hon tyckte vara tuvor. Hon böjde sig ned och kände med handen. Nej, det var inte tuvor, utan får. Hon vandrade mellan stora, sovande fårahjordar.
+
+Nu lade hon märke till herdarnas eld. Den brann mittpå fältet, och hon sökte sig fram till den. Herdarna lågo och sovo vid elden, och bredvid sig hade de långa, spetsiga stavar, med vilka de brukade försvara hjorden mot vilda djur. Men de små djuren med de glimmande ögonen och de yviga svansarna, som smögo sig fram till elden, voro de inte schakaler? Och dock slungade inte herdarna stavarna efter dem, hundarna fortforo att sova, fåren flydde inte, och vilddjuren lade sig till vila vid sidan om människorna.
+
+Detta såg sibyllan, men hon visste ingenting om det, som tilldrog sig bakom henne på bergshöjden. Hon visste inte om, att man där reste altaret, tände kolen, strödde ut rökelsen och att kejsaren tog den ena duvan ur buren för att offra henne. Men hans händer voro så domnade, att han inte kunde hålla fågeln. Med ett enda slag av vingen gjorde sig duvan fri och försvann upp i nattmörkret.
+
+Då detta skedde, blickade hovmännen misstänksamt bort till den gamla sibyllan. De trodde, att det var hon, som vållade olyckan.
+
+Kunde de veta, att sibyllan alltjämt tyckte sig stå vid herdarnas koleld och att hon nu lyssnade efter en svag klang, som kom dallrande genom den dödstysta natten? Hon hörde den länge, innan hon märkte, att den inte kom från jorden, utan från skyn. Slutligen upplyfte hon huvudet, och då såg hon ljusa, skimrande gestalter glida fram uppe i mörkret. Det var små flockar av änglar, som, ljuvligt sjungande och liksom sökande, flögo fram och åter över den vida slätten.
+
+Just medan sibyllan lyssnade till änglasången, beredde sig kejsaren till ett nytt offer. Han tvådde sina händer, renade altaret och lät giva sig den andra duvan. Men ehuru han nu ansträngde sig till det yttersta för att hålla fast den, gled duvans hala kropp ur hans hand, och fågeln svingade sig upp i den ogenomskådliga natten.
+
+Kejsaren blev förfärad. Han störtade ned på knä för det tomma altaret och bad till sin genius. Han anropade honom om kraft att avvända de olyckor, som denna natt tycktes båda.
+
+Icke heller något av detta hade sibyllan hört. Hon lyssnade med hela sin själ till änglasången, som blev allt starkare. Till sist blev den så kraftig, att den väckte herdarna. De reste sig på armbågen och sågo lysande skaror av silvervita änglar röra sig uppe i mörkret i långa, vajande led liksom flyttfåglar. Somliga hade lutor och violiner i händerna, andra hade cittror och harpor, och deras sång klingade så munter som barnskratt och så sorglös som lärkkvitter. Då herdarna hörde detta, stego de upp för att gå till bergstaden, där de voro hemma, och berätta om undret.
+
+De sökte sig fram på en smal, slingrande stig, och den gamla sibyllan följde dem. Med ens blev det ljus däruppe på berget. En stor, klar stjärna tände sig mittöver det, och staden på dess topp skimrade som silver i stjärnljuset. Alla de irrande änglaflockarna skyndade ditåt under jubelrop, och herdarna påskyndade sina steg, så att de nästan sprungo. Då de hade hunnit staden, funno de, att änglarna hade samlat sig över ett lågt stall i närheten av stadsporten. Det var en usel byggnad med tak av halm och nakna klippan till bakvägg. Häröver stod stjärnan, och dit flockade sig allt flera och flera änglar. Somliga satte sig på halmtaket eller slogo ned på den branta bergväggen bakom huset, andra höllo sig med fladdrande vingar svävande över det. Högt, högt uppe var luften förklarad av de strålande vingarna.
+
+I samma ögonblick, som stjärnan tändes över bergstaden, vaknade hela naturen, och männen, som stodo på Kapitoliums höjd, kunde inte undgå att märka det. De kände friska, men smekande vindar fara genom rymden, ljuva vällukter strömmade upp omkring dem, träd susade, Tibern började sorla, stjärnorna strålade, och månen stod med ens högt på himlen och upplyste världen. Och ur skyn kommo de två duvorna nedsvingande och satte sig på kejsarens skuldra.
+
+Då detta under skedde, reste sig Augustus i stolt glädje, men hans vänner och slavar störtade på knä. “Ave Cesar!” ropade de. “Din genius har svarat dig. Du är den gud, som skall tillbedjas på höjden av Kapitolium.”
+
+Och hyllningen, som de hänryckta männen tilljublade kejsaren, var så högljudd, att den gamla sibyllan hörde den. Den väckte henne ur hennes syner. Hon reste sig från sin plats på klippranden och gick fram ibland människorna. Det var, som hade en mörk sky stigit upp från bråddjupet och störtat ned över bergshöjden. Hon var förfärande i sin ålderdom. Strävt hår hängde i glesa testar kring hennes huvud, lemmarnas ledknotor voro förstorade, och den mörknade huden klädde kroppen, hård som träbark, med rynka vid rynka.
+
+Men väldig och vördnadsbjudande skred hon fram emot kejsaren. Med den ena handen fattade hon om hans handled, med den andra pekade hon hän mot den fjärran östern.
+
+“Se!” befallde hon honom, och kejsaren upplyfte sina ögon och såg. Rymden öppnade sig för hans blickar, och de trängde bort till fjärran österland. Och han såg ett torftigt stall under en brant klippvägg och i den öppna dörren några knäböjande herdar. Inne i stallet såg han en ung mor på knä framför ett litet barn, som låg på en halmkärve på golvet.
+
+Och sibyllans stora, knotiga fingrar pekade hän mot detta fattiga barn.
+
+“Ave Cesar!” sade sibyllan med ett hånskratt. “Där är den gud, som skall tillbedjas på höjden av Kapitolium!”
+
+Då ryggade Augustus tillbaka för henne som för en vansinnig.
+
+Men över sibyllan föll den mäktiga siareanden. Hennes skumma ögon började brinna, hennes händer sträcktes mot himmelen, hennes stämma förändrades, så att den inte tycktes vara hennes egen, utan hade sådan klang och kraft, att den kunde ha hörts över hela världen. Och hon uttalade ord, som hon tycktes läsa uppe bland stjärnorna:
+
+“På Kapitoliums höjd skall världsförnyaren dyrkas, Krist eller Antikrist, men icke bräckliga mänskor.”
+
+Då hon hade sagt detta, skred hon bort mellan de skräckslagna männen och gick långsamt nedför bergshöjden och försvann.
+
+Men Augustus lät nästa dag strängeligen förbjuda folket att resa honom något tempel på Kapitolium. I dess ställe byggde han där en helgedom åt det nyfödda gudabarnet och kallade den himmelens altare, Ara cœli.`,
+    bookmarks: [
+      { label: "Början", startsWith: "Det var på den tiden" },
+    ],
+  },
+  {
+    id: "brollopsmarschen",
+    title: "Bröllopsmarschen",
+    author: "Selma Lagerlöf",
+    language: "Swedish",
+    engine: "gemini",
+    voice: "Charon",
+    source: "Valda berättelser, edited by Jules Mauritzson, 1915.",
+    content: `Nu skall jag tala om en vacker historia.
+
+För många år sedan skulle det firas ett mycket stort bröllop i Svartsjö socken i Värmland. Det skulle bli kyrkvigsel, och efteråt skulle det hållas gästabud i tre dagar. Och varje dag, som bröllopet varade, skulle det dansas från tidigt på aftonen till långt in på natten.
+
+Då det skulle bli så mycken dans, var det av stor vikt att skaffa en bra spelman, och nämndeman Nils Elofsson, som ställde till bröllopet, gjorde sig nästan mer bekymmer över detta än över något annat. Den spelmannen, som fanns i Svartsjö, ville han nämligen inte kalla. Han hette Jan Öster, och nämndemannen visste nog, att han hade ett ganska stort rykte, men han var så fattig, att han ibland kom till bröllop i söndersliten tröja och utan skor på fötterna. Och en sådan trashank ville inte nämndemannen se i spetsen för brudtåget.
+
+Äntligen beslöt han sig för att skicka bud till en karl från Jössehärad, som vanligen kallades Spelar-Mårten, och fråga honom om han ville komma och spela på bröllopet.
+
+Spelar-Mårten betänkte sig inte ett ögonblick, utan svarade, att i Svartsjö ville han inte spela, därför att i den socknen bodde en spelman, som var styvare än alla andra, som funnos i Värmland. Då de hade honom, behövde de inte kalla någon annan.
+
+När Nils Elofsson fick detta svar, tog han sig några dagars betänketid, och därpå skickade han bud till en spelman, som bodde i stora Kils socken och hette Olle i Säby, för att fråga om han inte ville komma och spela på hans dotters bröllop.
+
+Men Olle i Säby svarade på samma sätt som Spelar-Mårten. Han bad hälsa till Nils Elofsson, att så länge som det i Svartsjö fanns en så förträfflig spelman som Jan Öster, ville han inte fara dit och spela.
+
+Nils Elofsson tyckte inte om, att spelmännen på detta sättet sökte tvinga på honom den han inte ville ha. Han ansåg nu, att det var en hederssak för honom att få en annan spelman än Jan Öster.
+
+Några dagar efter att han hade fått svar från Olle i Säby, sände han sin dräng till spelman Lars Larsson, som bodde på Ängsgärdet i Ulleruds socken.
+
+Lars Larsson var en välbärgad man, som ägde en vacker gård. Han var klok och betänksam, inte något brushuvud som de andra spelmännen.
+
+Men han som de andra fick genast Jan Öster i tankarna och frågade hur det kom sig, att inte denne skulle spela på bröllopet.
+
+Nils Elofssons dräng tyckte det vara klokast att svara, att eftersom Jan Öster var hemma i Svartsjö, så kunde de där få höra honom alla dagar. Då Nils Elofsson gjorde ett så stort bröllop, ville han bjuda folk på något bättre och rarare.
+
+“Jag tvivlar på att han kan få något bättre”, sade Lars Larsson.
+
+“Nu tänker ni visst svara detsamma som Spelar-Mårten och Olle i Säby”, sade drängen och berättade hur det hade gått honom hos dessa.
+
+Lars Larsson hörde noga på drängens berättelse. Sedan satt han tyst en lång stund och funderade. Till sist gav han ändå ett jakande svar. “Hälsa till husbonden, att jag tackar för bjudningen och skall komma!” sade han till drängen.
+
+Nästa söndag reste alltså Lars Larsson till Svartsjö kyrka. Han körde in på kyrkbacken, just då bröllopsskaran skulle ställa upp sig för att tåga fram till kyrkan.
+
+Han kom åkande i egen schäs med en god häst, han var klädd i svarta klädeskläder och tog fram fiolen ur en blankpolerad låda. Nils Elofsson tog väl emot honom och tyckte, att detta var en spelman, som han kunde ha heder av.
+
+Strax efter att Lars Larsson var anländ, kom också Jan Öster gående upp till kyrkan med fiol under armen. Han gick rakt fram till skaran omkring bruden, alldeles som vore han kallad att komma och spela på bröllopet.
+
+Jan Öster kom i den gamla grå vadmalsjackan, som man hade sett honom bära sedan lång tid tillbaka, men eftersom detta var ett så stort bröllop, hade hustrun gjort några försök att laga hålen vid armbågen och satt stora, gröna lappar över dem. Han var en lång, vacker karl och skulle ha tagit sig ståtlig ut i spetsen för brudskaran, om han inte hade varit så dåligt klädd, och om inte hans ansikte hade varit fårat och utgrävt av bekymmer och hård strid med olyckan.
+
+När Lars Larsson såg Jan Öster komma, tycktes han bli en smula missnöjd. “Jaså, ni har kallat hit Jan Öster också”, sade han halvhögt till nämndeman Nils Elofsson. “Ja, det kan ju inte skada, att vi äro två spelmän på ett så stort bröllop.”
+
+“Jag har visst inte bjudit honom”, bedyrade Nils Elofsson. “Jag förstår inte, varför han har kommit. Vänta bara, så skall jag låta honom veta, att han har ingenting här att göra!”
+
+“Då är det nog någon spektakelmakare, som har bådat honom”, sade Lars Larsson. “Men om ni vill taga mitt råd, så låtsa om ingenting, utan gå och bjud honom vara välkommen! Jag har hört sägas, att han skall vara en hetsig karl, och ingen kan veta om han inte skulle ställa till slagsmål och gräl, ifall ni sade honom, att han inte vore kallad.”
+
+Detta förstod nämndemannen också. Det var ingen tid att börja bråka, då brudtåget höll på att ordna sig på kyrkbacken. Han gick därför fram till Jan Öster och bad honom vara välkommen.
+
+Därpå ställde de båda spelmännen upp sig i spetsen av tåget. Brudparet gick under päll, brudens tärnor och riddare vandrade par om par, och efter dem kommo föräldrarna och släktingarna, så att tåget var både ståtligt och långt.
+
+När allt var i ordning, gick en brudriddare fram till musikanterna och bad dem, att de skulle spela upp brudmarschen.
+
+Båda spelmännen kastade fiolerna upp till hakan, men längre kommo de inte, utan så blevo de stående.
+
+Det var nämligen ett gammalt bruk i Svartsjö, att den förnämste av spelmännen skulle ta upp brudmarschen och anföra spelet.
+
+Brudriddaren såg på Lars Larsson, som om han väntade, att denne skulle börja, men Lars Larsson såg på Jan Öster och sade: “Det är Jan Öster, som skall börja.”
+
+Men det föll inte Jan Öster in, att inte den andre, som var så finklädd som trots en herreman, skulle vara förnämligare än han, som kom i sin slitna vadmalströja rakt ur den usla stugan, där det inte fanns annat än nöd och fattigdom.
+
+“Nej, för all del!” sade han bara. “Nej, för all del!”
+
+Han såg, att brudgummen sträckte fram armen och stötte till Lars Larsson. “Lars Larsson skall börja”, sade han.
+
+När Jan Öster hörde brudgummen säga detta, tog han genast fiolen från hakan och trädde ett steg åt sidan.
+
+Lars Larsson däremot rörde sig inte ur fläcken, utan stod trygg och självbelåten kvar på sin plats. Men inte han heller lyfte stråken.
+
+“Det är Jan Öster, som skall börja”, upprepade han. Han sade orden envist och segt, likt en, som är van att driva sin vilja igenom.
+
+Det blev uppståndelse i skaran över dröjsmålet. Brudens far kom fram och bad Lars Larsson, att han skulle börja. Kyrkvaktarn kom ut i kyrkdörren och vinkade åt dem, att de skulle skynda sig. Prästen stod redan framför altaret och väntade.
+
+“Du får be Jan Öster, att han börjar spela då”, sade Lars Larsson. “Vi spelmän hålla honom för att vara den styvaste ibland oss.”
+
+“Det kan väl så vara”, sade bonden, “men nu hålla vi bönder dig, Lars Larsson, för den duktigaste.”
+
+Också de andra bönderna samlade sig omkring dem. “Seså, börja nu!” sade de. “Prästen väntar ju. Vi bli till spektakel för kyrkfolket.”
+
+Lars Larsson stod där lika seg och dryg som förut. “Jag vet inte, varför folket i den här församlingen har så mycket emot, att deras egen spelman sättes högst”, sade han.
+
+Men Nils Elofsson var alldeles rasande över att alla på detta sätt ville tvinga Jan Öster på honom. Han gick tätt in på Lars Larsson och viskade: “Jag förstår, att det är du, som har kallat hit Jan Öster, och att du har ställt till detta för att hedra honom. Men skynda dig nu att spela! Annars skall jag jaga bort den trashanken från kyrkbacken med skam och skada.”
+
+Lars Larsson såg honom rätt i ansiktet och nickade åt honom utan att visa någon vrede. “Ja, ni har rätt i att vi måste få ett slut på detta”, sade han.
+
+Han vinkade åt Jan Öster, att denne skulle komma tillbaka till sin förra plats. Därpå gick han själv ett par steg framåt och vände sig om, så att alla kunde se honom. Så slängde han stråken långt ifrån sig, drog upp sin slidkniv och skar av alla fyra fiolsträngarna, som sprungo av med en skarp klang.
+
+“Inte skall det sägas om mig, att jag räknar mig för mer än Jan Öster”, sade han.
+
+Men det förhöll sig så, att Jan Öster sedan trenne år gick och grubblade på en låt, som han kände bodde inom honom färdig, fast han inte kunde få fram den över strängarna, därför att han alltid därhemma gick bunden i gråa bekymmer och det aldrig hände honom varken stort eller smått, som lyfte honom över det dagliga slitet. Men när han hörde Lars Larssons strängar springa, kastade han huvudet tillbaka och drog in luft i lungorna. Ansiktsdragen voro spända, som om han lyssnade efter något, som kom till honom från ett avlägset fjärran, och så började han spela. Ty den låten, som han hade grubblat över i tre år, stod nu på en gång klar för honom, och medan dess toner klingade, gick han med stolta steg ner mot kyrkan. Och brudskaran hade aldrig förr hört en sådan låt. Den tog dem med sig med en sådan fart, att inte en gång Nils Elofsson tänkte på att hålla sig stilla. Och alla voro så glada både åt Jan Öster och Lars Larsson, att hela följet kom med tårade ögon in i kyrkan.`,
+    bookmarks: [
+      { label: "Början", startsWith: "Nu skall jag tala om en vacker historia." },
+    ],
+  },
 ];
 
 export function demoBookmarks(story: DemoStory, now: number): BookmarkItem[] {

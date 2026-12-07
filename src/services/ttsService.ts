@@ -9,6 +9,7 @@ import {
 } from "./audioCacheDb";
 import { sanitizeTtsText } from "../utils/ttsText";
 import { IS_STATIC_DEMO, fetchDemoAudio, hasDemoAudio, loadDemoManifest } from "./demoAudio";
+import { isBrowserKokoroEnabled, isBrowserKokoroVoice, synthesizeInBrowser } from "./browserKokoro";
 
 const MAX_MEMORY_CACHE_ENTRIES = 30;
 const MAX_TRANSIENT_ATTEMPTS = 3;
@@ -330,6 +331,14 @@ export async function generateKokoroTTS(
       }
       return { ...entry, fromCache: true, cacheKey: demoKey, playbackRate: speed };
     }
+  }
+
+  if (IS_STATIC_DEMO && isBrowserKokoroEnabled() && isBrowserKokoroVoice(voiceName)) {
+    const blob = await synthesizeInBrowser(sanitizedText, voiceName, speed, signal);
+    const entry = { blob, tokenCount: 0 };
+    setMemoryCached(cacheKey, entry);
+    void putPersistentAudio(cacheKey, blob, 0);
+    return { ...entry, fromCache: false, cacheKey };
   }
 
   if (IS_STATIC_DEMO) throw new TtsError(DEMO_MISS_MESSAGE, 404, false, true);
