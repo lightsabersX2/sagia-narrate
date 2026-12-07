@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { Bookmark, Play, Trash2, ArrowUpDown, ChevronDown, ChevronUp, Pencil, Check } from "lucide-react";
 import { BookmarkItem } from "../types";
-import { Chapter, getChapterAtPosition } from "../utils/chapters";
+import { Chapter, chapterLabelPrefix, getChapterAtPosition } from "../utils/chapters";
 
 const INITIAL_VISIBLE_COUNT = 5;
 
@@ -104,7 +104,7 @@ export function BookmarkList({
             : `Position ${item.pos}`;
           const chapter = getChapterAtPosition(chapters, item.pos);
           const chapterTag = chapter
-            ? `${chapter.isExplicit ? "Ch." : "Sec."} ${chapter.index + 1}`
+            ? `${chapterLabelPrefix(chapter)} ${chapter.index + 1}`
             : null;
           const isEditing = editingPos === item.pos;
 
