@@ -92,7 +92,7 @@ import { AudioCacheStats } from "../services/audioCacheDb";
 import { IS_STATIC_DEMO, demoChunkAt, getDemoRecording, loadDemoManifest } from "../services/demoAudio";
 import { DEMO_STORIES } from "../data/demoStories";
 import { getNextTextChunk, TextChunk } from "../utils/textChunking";
-import { parseChapters, getChapterAtPosition, Chapter } from "../utils/chapters";
+import { parseChapters, getChapterAtPosition, chapterLabelPrefix, Chapter } from "../utils/chapters";
 import {
   getGlobalLexicon,
   saveGlobalLexicon,
@@ -1042,7 +1042,7 @@ export function Player({
           : `${selectedDeviceVoice || "System Voice"} · Offline`;
 
     const chapterLabel = activeChapter
-      ? `${activeChapter.isExplicit ? "Ch." : "Sec."} ${activeChapter.index + 1}/${chapters.length}: ${activeChapter.title}`
+      ? `${chapterLabelPrefix(activeChapter)} ${activeChapter.index + 1}/${chapters.length}: ${activeChapter.title}`
       : "Sagia Narrate";
 
     if (typeof MediaMetadata !== "undefined") {
@@ -1991,6 +1991,7 @@ export function Player({
 
                 <ChapterBar
                   chapters={chapters}
+                  content={story.content}
                   activeChapter={activeChapter}
                   onJumpToChapter={handleJumpToChapter}
                 />
