@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { ActiveHighlight, GlossaryEntry, LoopRange, ReaderFont, ReadingPrefs, Story } from "../types";
 import {
   FileUp,
@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { importStoryFile } from "../utils/fileImport";
+import { FOLLOW_ANCHOR, MANUAL_SCROLL_KEYS, followScrollTarget } from "../utils/followScroll";
 import {
   DictionaryResult,
   cleanWordToken,
@@ -284,34 +285,76 @@ export function StoryEditor({
     readingPrefs.fontSize,
   ]);
 
-  // Track reader scroll ONLY while the user is actively dragging the timeline scrubber.
-  // Never hijacks scroll during normal playback.
+  // Follow mode: the reader keeps the spoken word in view, like a karaoke line.
+  // Scrolling by hand pauses it, and "Back to reading position" turns it on again.
+  const [followPaused, setFollowPaused] = useState(false);
+
+  const scrollReaderTo = useCallback((top: number, smooth: boolean) => {
+    const container = readerContainerRef.current;
+    if (!container) return;
+    const reduceMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    container.scrollTo({ top, behavior: smooth && !reduceMotion ? "smooth" : "auto" });
+  }, []);
+
+  const activeTargetGeometry = useCallback(() => {
+    const target = hasWordSpan ? activeWordRef.current : activeSentenceRef.current;
+    const container = readerContainerRef.current;
+    if (!target || !container) return null;
+    const cRect = container.getBoundingClientRect();
+    const tRect = target.getBoundingClientRect();
+    return {
+      viewHeight: container.clientHeight,
+      scrollTop: container.scrollTop,
+      scrollHeight: container.scrollHeight,
+      targetTop: tRect.top - cRect.top + container.scrollTop,
+      // A sentence can span many lines; follow its first line.
+      targetHeight: Math.min(tRect.height, readingPrefs.fontSize * 2),
+    };
+  }, [hasWordSpan, readingPrefs.fontSize]);
+
+  // While the timeline scrubber is dragged, jump straight to the line under the thumb.
   useEffect(() => {
     if (!showLiveReader || !highlight?.isScrubbing) return;
-    const target = hasWordSpan ? activeWordRef.current : activeSentenceRef.current;
-    const container = readerContainerRef.current;
-    if (!target || !container) return;
-    const cRect = container.getBoundingClientRect();
-    const tRect = target.getBoundingClientRect();
-    const targetTop = tRect.top - cRect.top + container.scrollTop - cRect.height * 0.4;
-    container.scrollTo({
-      top: Math.max(0, targetTop),
-      behavior: "auto",
-    });
-  }, [showLiveReader, highlight?.isScrubbing, highlight?.chunkStart, highlight?.wordStart, hasWordSpan]);
+    const g = activeTargetGeometry();
+    if (!g) return;
+    scrollReaderTo(Math.max(0, g.targetTop - g.viewHeight * FOLLOW_ANCHOR), false);
+  }, [showLiveReader, highlight?.isScrubbing, highlight?.chunkStart, highlight?.wordStart, hasWordSpan, activeTargetGeometry, scrollReaderTo]);
 
-  // Manual one-click scroll to active highlighted word/sentence (never auto-hijacks user scroll)
+  // During playback, glide along with the word whenever it leaves the calm middle band.
+  useEffect(() => {
+    if (!showLiveReader || !highlight || highlight.isScrubbing || followPaused) return;
+    const g = activeTargetGeometry();
+    if (!g) return;
+    const next = followScrollTarget(g);
+    if (next !== null) scrollReaderTo(next, true);
+  }, [showLiveReader, highlight, followPaused, activeTargetGeometry, scrollReaderTo]);
+
+  // Leaving the live reader resets follow mode for the next time it opens.
+  useEffect(() => {
+    if (!showLiveReader) setFollowPaused(false);
+  }, [showLiveReader]);
+
+  const pauseFollow = () => {
+    if (highlight && !followPaused) setFollowPaused(true);
+  };
+
+  const handleReaderKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (MANUAL_SCROLL_KEYS.has(e.key)) pauseFollow();
+  };
+
+  const handleReaderPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    // A press on the reader itself, not on the text, is a press on its scrollbar.
+    if (e.target === e.currentTarget) pauseFollow();
+  };
+
+  // Scroll back to the spoken word and keep following it.
   const handleScrollToActive = () => {
-    const target = hasWordSpan ? activeWordRef.current : activeSentenceRef.current;
-    const container = readerContainerRef.current;
-    if (!target || !container) return;
-    const cRect = container.getBoundingClientRect();
-    const tRect = target.getBoundingClientRect();
-    const targetTop = tRect.top - cRect.top + container.scrollTop - cRect.height * 0.38;
-    container.scrollTo({
-      top: Math.max(0, targetTop),
-      behavior: "smooth",
-    });
+    setFollowPaused(false);
+    const g = activeTargetGeometry();
+    if (!g) return;
+    scrollReaderTo(Math.max(0, g.targetTop - g.viewHeight * FOLLOW_ANCHOR), true);
   };
 
   const handleSave = () => {
@@ -413,6 +456,7 @@ export function StoryEditor({
       }
       let snapped = offset;
       while (snapped > 0 && /[\p{L}\p{N}’'-]/u.test(content[snapped - 1])) snapped -= 1;
+      setFollowPaused(false);
       onSeekToPosition(snapped);
     }
   };
@@ -840,7 +884,7 @@ export function StoryEditor({
 
       {/* Compact Reading Typography Bar */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-y border-text-burgundy/8 py-2 text-xs">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div
             className="flex items-center gap-0.5 bg-bg-beige/80 p-0.5 rounded-lg border border-text-burgundy/8"
             role="group"
@@ -1000,11 +1044,17 @@ export function StoryEditor({
 
       {/* Editor or Live Smooth-Animated Follow-Along Reader */}
       {showLiveReader ? (
+        <div className="relative">
         <div
           ref={readerContainerRef}
           onClick={handleReaderClick}
           onContextMenu={(e) => openContextMenuAt(e, "reader")}
-          className={`relative w-full h-[52vh] min-h-[22rem] max-h-[640px] overflow-y-auto whitespace-pre-wrap leading-relaxed text-text-burgundy z-10 pr-2 cursor-pointer select-text ${FONT_CLASS[readingPrefs.font]}`}
+          onWheel={pauseFollow}
+          onTouchMove={pauseFollow}
+          onKeyDown={handleReaderKeyDown}
+          onPointerDown={handleReaderPointerDown}
+          tabIndex={0}
+          className={`relative w-full h-[calc(100dvh-19rem)] sm:h-[52vh] min-h-[22rem] max-h-[640px] overflow-y-auto whitespace-pre-wrap rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-text-burgundy/40 leading-relaxed text-text-burgundy z-10 pr-2 cursor-pointer select-text ${FONT_CLASS[readingPrefs.font]}`}
           style={{ fontSize: `${readingPrefs.fontSize}px` }}
           aria-live="off"
           aria-label="Follow-along story reader — click to jump, right-click to loop sentence or look up words"
@@ -1022,6 +1072,17 @@ export function StoryEditor({
           />
           <span className="relative z-10">{renderHighlightedContent()}</span>
         </div>
+        {followPaused && highlight && highlightMode !== "off" && (
+          <button
+            type="button"
+            onClick={handleScrollToActive}
+            className="sagia-follow-return fixed bottom-[6.5rem] sm:absolute sm:bottom-3 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap flex items-center gap-2 min-h-11 px-4 rounded-full bg-text-burgundy text-bg-beige text-sm font-semibold shadow-md cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-burgundy"
+          >
+            <LocateFixed size={16} aria-hidden="true" />
+            <span>Back to reading position</span>
+          </button>
+        )}
+        </div>
       ) : (
         <textarea
           ref={textareaRef}
@@ -1030,7 +1091,7 @@ export function StoryEditor({
           onChange={(e) => setContent(e.target.value)}
           onContextMenu={(e) => openContextMenuAt(e, "textarea")}
           placeholder="Paste or type your story here — or drop a book file anywhere on this card..."
-          className={`w-full h-[52vh] min-h-[22rem] max-h-[640px] bg-transparent border-none outline-none resize-none leading-relaxed placeholder:text-text-burgundy/35 text-text-burgundy relative z-10 ${FONT_CLASS[readingPrefs.font]}`}
+          className={`w-full h-[calc(100dvh-19rem)] sm:h-[52vh] min-h-[22rem] max-h-[640px] bg-transparent border-none outline-none resize-none leading-relaxed placeholder:text-text-burgundy/35 text-text-burgundy relative z-10 ${FONT_CLASS[readingPrefs.font]}`}
           style={{ fontSize: `${readingPrefs.fontSize}px` }}
         />
       )}
@@ -1272,7 +1333,12 @@ export function StoryEditor({
           {isDirty
             ? "Unsaved changes — press Save above or ⌘S / Ctrl+S."
             : story
-              ? "Right-click any word to loop, look up, or save to glossary."
+              ? (
+                  <>
+                    <span className="pointer-coarse:hidden">Right-click any word to loop, look up, or save to glossary.</span>
+                    <span className="hidden pointer-coarse:inline">Tap any word to continue reading from there.</span>
+                  </>
+                )
               : "Add a title and text, then save to your library."}
         </span>
       </div>
