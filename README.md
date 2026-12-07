@@ -2,7 +2,7 @@
 
 Sagia Narrate reads stories aloud and highlights each word as it is spoken. Paste a story or open a text file, pick a voice and listen. Sagia Narrate is free, open source under the Apache 2.0 licence and keeps your stories in your own browser.
 
-**Try it in your browser:** [circuitgarden.dev/tools/sagia](https://circuitgarden.dev/tools/sagia/). Three sample stories play straight away with Kokoro voices recorded in advance: The Ugly Duckling, Oscar Wilde's The Happy Prince and Charles Perrault's Le petit Chaperon rouge in French.
+**Try it in your browser:** [circuitgarden.dev/tools/sagia](https://circuitgarden.dev/tools/sagia/). Five sample stories play straight away with voices recorded in advance: Andersen's The Ugly Duckling and Oscar Wilde's The Happy Prince in English, Charles Perrault's Le petit Chaperon rouge in French, and Selma Lagerlöf's Kejsarens syn and Bröllopsmarschen in Swedish. Your own English text can be read by Kokoro inside your browser after a one-time download of about 90 MB.
 
 ## What Sagia Narrate does
 
@@ -18,7 +18,7 @@ Sagia Narrate has three voice engines:
 
 | Engine | Where it runs | What you need |
 |---|---|---|
-| Kokoro | On your own computer | A free local Kokoro server, see below |
+| Kokoro | On your own computer, or in your browser for English | A free local Kokoro server, see below. On the web version, a one-time model download |
 | Gemini Cloud | Google's servers | Your own Gemini API key |
 | Device | Your browser | Nothing |
 
@@ -71,6 +71,7 @@ Put your Gemini API key in `.env` as `GEMINI_API_KEY`. The key stays on the serv
 - Kokoro and device voices never send your text off your computer.
 - Gemini voices send the text being read to Google.
 - Looking up a word sends only that word to [dictionaryapi.dev](https://dictionaryapi.dev).
+- Kokoro in the browser downloads the model from Hugging Face once. Your text never leaves your device.
 - The local server listens only on your own computer unless you set `APP_HOST`.
 
 ## For developers
@@ -83,6 +84,8 @@ Put your Gemini API key in `.env` as `GEMINI_API_KEY`. The key stays on the serv
 | `npm run build` | Builds the app and the server into `dist/` |
 | `npm run build:web` | Builds the static web version, which has no server |
 | `npm run render:demo` | Records the sample stories with a running Kokoro server |
+
+`npm run render:demo` records Kokoro stories with a running Kokoro server and Gemini stories through a running `npm run dev` with a Gemini key, set by `SAGIA_URL`.
 
 `AGENT_HANDOFF.md` describes the architecture and the rules that keep the app safe. `ROADMAP.md` lists what comes next.
 
