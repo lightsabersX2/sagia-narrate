@@ -38,6 +38,13 @@
     },
     {
       "paths": [
+        "public/icons/**"
+      ],
+      "origin": "own",
+      "note": "App icon drawn for Sagia: text lines with one highlighted word."
+    },
+    {
+      "paths": [
         "src/data/demoStories.ts"
       ],
       "origin": "third-party",
