@@ -156,6 +156,10 @@ html.dark .bg-white\/50 {
 html.dark .bg-white\/40 {
   background-color: color-mix(in srgb, var(--sagia-card) 42%, transparent);
 }
+html.dark .focus\:bg-white:focus,
+:root .focus\:bg-white:focus {
+  background-color: var(--sagia-card);
+}
 html.dark .hover\:bg-white:hover,
 html.dark .hover\:bg-white\/90:hover {
   background-color: #34293f;

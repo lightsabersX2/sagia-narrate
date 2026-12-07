@@ -26,6 +26,7 @@ import {
 interface Props {
   open: boolean;
   storyTitle: string;
+  language?: string;
   entries: GlossaryEntry[];
   spacedRepetition: boolean;
   onToggleSpacedRepetition: (enabled: boolean) => void;
@@ -46,6 +47,7 @@ function isDueNow(entry: GlossaryEntry): boolean {
 export function GlossaryModal({
   open,
   storyTitle,
+  language,
   entries,
   spacedRepetition,
   onToggleSpacedRepetition,
@@ -53,6 +55,7 @@ export function GlossaryModal({
   onSpeakWord,
   onClose,
 }: Props) {
+  const [lookupMiss, setLookupMiss] = useState<string | null>(null);
   const [tab, setTab] = useState<TabMode>("list");
   const [filter, setFilter] = useState<FilterMode>("learning");
 
@@ -120,11 +123,14 @@ export function GlossaryModal({
   const handleAutoDefine = async () => {
     if (!newWord.trim() || lookingUp) return;
     setLookingUp(true);
-    const res = await lookupWordDefinition(newWord.trim());
+    setLookupMiss(null);
+    const res = await lookupWordDefinition(newWord.trim(), language);
     if (res) {
       setNewDef(res.definition);
       setNewPhonetic(res.phonetic ?? "");
       setNewPos(res.partOfSpeech ?? "");
+    } else {
+      setLookupMiss(`No dictionary entry found for “${newWord.trim()}”. Write your own definition.`);
     }
     setLookingUp(false);
   };
@@ -469,7 +475,10 @@ export function GlossaryModal({
                             type="text"
                             required
                             value={newWord}
-                            onChange={(e) => setNewWord(e.target.value)}
+                            onChange={(e) => {
+                              setNewWord(e.target.value);
+                              setLookupMiss(null);
+                            }}
                             placeholder="Word or phrase..."
                             className="flex-1 bg-white px-3 py-2 rounded-xl text-xs border border-text-burgundy/10 outline-none focus:border-accent-lime text-text-burgundy"
                           />
@@ -487,6 +496,11 @@ export function GlossaryModal({
                             <span>Auto-define</span>
                           </button>
                         </div>
+                        {lookupMiss && (
+                          <p role="status" className="text-[11px] text-text-burgundy/70 px-1">
+                            {lookupMiss}
+                          </p>
+                        )}
                         <textarea
                           rows={2}
                           value={newDef}

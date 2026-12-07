@@ -387,6 +387,7 @@ export default function App() {
           <GlossaryModal
             open={glossaryOpen}
             storyTitle={activeStory.title}
+            language={activeStory.language}
             entries={activeStory.glossary ?? []}
             spacedRepetition={readingPrefs.spacedRepetition}
             onToggleSpacedRepetition={(enabled) =>

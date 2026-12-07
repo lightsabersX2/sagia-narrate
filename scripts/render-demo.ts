@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { DEMO_STORIES } from "../src/data/demoStories";
 import { KOKORO_VOICES } from "../src/data/voices";
 import { hashCacheKey } from "../src/services/audioCacheDb";
+import { applyPronunciationLexicon } from "../src/utils/pronunciation";
 import { getNextTextChunk } from "../src/utils/textChunking";
 import { fingerprintText, sanitizeTtsText } from "../src/utils/ttsText";
 
@@ -28,6 +29,7 @@ interface Manifest {
   version: 1;
   stories: Record<string, { engine: "kokoro" | "gemini"; voice: string; fingerprint: string; chunks: [number, number][] }>;
   files: Record<string, string>;
+  spoken?: Record<string, string>;
 }
 
 const manifest: Manifest = existsSync(MANIFEST)
@@ -93,20 +95,31 @@ let geminiTokens = 0;
 
 // Each clip is named after its cache key, so a changed clip gets a new address and no browser or CDN
 // can serve an old recording for new text.
-async function renderClip(engine: "kokoro" | "gemini", text: string, voice: string, folder: string): Promise<string> {
+async function renderClip(
+  engine: "kokoro" | "gemini",
+  text: string,
+  voice: string,
+  folder: string,
+  pronunciation: Record<string, string> = {},
+): Promise<string> {
+  // The cache key stays the displayed text, so the player finds the clip; the voice hears the respelling.
   const key = await hashCacheKey(engine, voice, 1, text);
+  const spoken = applyPronunciationLexicon(text, pronunciation);
   const file = `${folder}/${key}.mp3`;
   const target = join(OUT, file);
   usedFiles.add(file);
-  if (manifest.files[key] === file && existsSync(target)) return key;
+  manifest.spoken ??= {};
+  const spokenOk = spoken === text || manifest.spoken[key] === fingerprintText(spoken);
+  if (manifest.files[key] === file && existsSync(target) && spokenOk) return key;
   const earlier = manifest.files[key] && join(OUT, manifest.files[key]);
-  if (earlier && earlier !== target && existsSync(earlier)) {
+  if (spokenOk && earlier && earlier !== target && existsSync(earlier)) {
     renameSync(earlier, target);
     manifest.files[key] = file;
     return key;
   }
 
-  const wav = await synthesise(engine, text, voice, file);
+  const wav = await synthesise(engine, spoken, voice, file);
+  if (spoken !== text) manifest.spoken[key] = fingerprintText(spoken);
   const seconds = wavSeconds(wav);
   const cps = text.length / seconds;
   if (cps < MIN_CPS || cps > MAX_CPS) warnings.push(`${file}: ${cps.toFixed(1)} characters a second (${seconds.toFixed(1)} s for ${text.length} characters)`);
@@ -141,7 +154,7 @@ for (const story of DEMO_STORIES) {
     const text = sanitizeTtsText(chunk.text);
     const n = chunks.length;
     process.stdout.write(`${story.id} ${n + 1}\r`);
-    await renderClip(story.engine, text, story.voice, story.id);
+    await renderClip(story.engine, text, story.voice, story.id, story.pronunciation);
     chunks.push([chunk.startPos, chunk.endPos]);
     pos = chunk.endPos;
     first = false;

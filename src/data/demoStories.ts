@@ -8,6 +8,8 @@ export interface DemoStory {
   /** Engine and voice of the recording in public/demo/kokoro/. */
   engine: "kokoro" | "gemini";
   voice: string;
+  /** Respellings used only when recording, for words the voice says wrong. */
+  pronunciation?: Record<string, string>;
   /** Where the public-domain text came from. */
   source: string;
   content: string;
@@ -405,6 +407,7 @@ Men Augustus lät nästa dag strängeligen förbjuda folket att resa honom någo
     language: "Swedish",
     engine: "gemini",
     voice: "Charon",
+    pronunciation: { trashank: "tras-hank", trashanken: "tras-hanken" },
     source: "Valda berättelser, edited by Jules Mauritzson, 1915.",
     content: `Nu skall jag tala om en vacker historia.
 

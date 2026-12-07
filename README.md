@@ -70,7 +70,7 @@ Put your Gemini API key in `.env` as `GEMINI_API_KEY`. The key stays on the serv
 - Stories, bookmarks, glossaries and settings stay in your browser's local storage.
 - Kokoro and device voices never send your text off your computer.
 - Gemini voices send the text being read to Google.
-- Looking up a word sends only that word to [dictionaryapi.dev](https://dictionaryapi.dev).
+- Looking up a word sends only that word to [dictionaryapi.dev](https://dictionaryapi.dev) for English, or to English Wiktionary for other languages.
 - Kokoro in the browser downloads the model from Hugging Face once. Your text never leaves your device.
 - The local server listens only on your own computer unless you set `APP_HOST`.
 

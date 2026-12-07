@@ -11,6 +11,8 @@ interface Props {
   onUpdateStoryLexicon: (next: Record<string, string>) => void;
   onUpdateGlobalLexicon: (next: Record<string, string>) => void;
   onTestWord: (spokenText: string) => void;
+  /** Set when rules cannot affect this story, for example a pre-recorded sample on the web. */
+  lockedReason?: string;
   onClose: () => void;
 }
 
@@ -23,6 +25,7 @@ export function PronunciationSheet({
   onUpdateStoryLexicon,
   onUpdateGlobalLexicon,
   onTestWord,
+  lockedReason,
   onClose,
 }: Props) {
   const [scope, setScope] = useState<"story" | "global">("story");
@@ -99,6 +102,12 @@ export function PronunciationSheet({
         </div>
 
         <div className="p-6 flex flex-col gap-5 overflow-y-auto">
+          {lockedReason && (
+            <p role="status" className="bg-surface-gray rounded-2xl px-4 py-3 text-sm text-text-burgundy">
+              {lockedReason}
+            </p>
+          )}
+          <fieldset disabled={Boolean(lockedReason)} className="flex flex-col gap-5 min-w-0 m-0 p-0 border-0 disabled:opacity-50">
           {/* Scope toggle */}
           <div className="flex items-center gap-1 bg-surface-gray p-1 rounded-xl w-fit border border-text-burgundy/5">
             <button
@@ -253,6 +262,7 @@ export function PronunciationSheet({
               </div>
             )}
           </div>
+          </fieldset>
         </div>
       </div>
     </div>

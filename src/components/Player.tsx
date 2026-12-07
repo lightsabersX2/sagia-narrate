@@ -296,9 +296,11 @@ export function Player({
   );
   const exportAbortRef = useRef<AbortController | null>(null);
 
+  // On the web build a recorded story plays its recording, which a pronunciation change cannot alter.
+  const isRecordedOnWeb = IS_STATIC_DEMO && demoReady && Boolean(getDemoRecording(story.id, story.content));
   const mergedLexicon = useMemo(
-    () => mergeLexicons(globalLexicon, story.lexicon),
-    [globalLexicon, story.lexicon],
+    () => (isRecordedOnWeb ? {} : mergeLexicons(globalLexicon, story.lexicon)),
+    [globalLexicon, story.lexicon, isRecordedOnWeb],
   );
   const mergedLexiconRef = useRef(mergedLexicon);
   mergedLexiconRef.current = mergedLexicon;
@@ -2448,6 +2450,11 @@ export function Player({
         onUpdateStoryLexicon={handleUpdateStoryLexicon}
         onUpdateGlobalLexicon={handleUpdateGlobalLexicon}
         onTestWord={handleTestPronunciation}
+        lockedReason={
+          isRecordedOnWeb
+            ? "This story plays a recording made in advance, so pronunciation changes cannot change it. Your rules work for stories you add yourself."
+            : undefined
+        }
         onClose={() => setShowPronunciation(false)}
       />
     </>

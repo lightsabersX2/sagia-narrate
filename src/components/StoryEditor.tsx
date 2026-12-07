@@ -529,7 +529,7 @@ export function StoryEditor({
       result: null,
       saved: alreadySaved,
     });
-    const res = await lookupWordDefinition(cleaned);
+    const res = await lookupWordDefinition(cleaned, story?.language);
     setLookupCard((prev) =>
       prev && prev.word === cleaned ? { ...prev, loading: false, result: res } : prev,
     );
@@ -540,7 +540,7 @@ export function StoryEditor({
     const cleaned = cleanWordToken(word);
     if (!cleaned) return;
     showToast(`Saved “${cleaned}” to glossary…`);
-    const res = await lookupWordDefinition(cleaned);
+    const res = await lookupWordDefinition(cleaned, story?.language);
     onAddGlossaryEntry({
       word: res?.word || cleaned,
       definition: res?.definition || "Saved for review — add your own note in Glossary.",
@@ -1116,12 +1116,12 @@ export function StoryEditor({
                   </div>
                 ))}
                 <p className="text-[10px] text-text-burgundy/60 leading-snug">
-                  Definitions come from dictionaryapi.dev. Sagia sends it only the word you tapped.
+                  Definitions come from dictionaryapi.dev or Wiktionary. Sagia sends only the word you tapped.
                 </p>
               </div>
             ) : (
               <p className="text-xs text-text-burgundy/60 py-2">
-                No English dictionary entry found for &ldquo;{lookupCard.word}&rdquo;. You can still
+                No dictionary entry found for &ldquo;{lookupCard.word}&rdquo;. You can still
                 save it to this book&apos;s glossary with your own definition.
               </p>
             )}
