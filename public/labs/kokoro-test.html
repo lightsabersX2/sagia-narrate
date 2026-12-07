@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sagia Kokoro speed test</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f2f7,#151019);--card:light-dark(#fcfafd,#261e2e);--surface:light-dark(#ece5f0,#201927);
+ --ink:light-dark(#231629,#f4ecf8);--muted:light-dark(#5e4a67,#c6b3cf);--primary:light-dark(#5b3570,#dab9ff);
+ --onprimary:light-dark(#fdfaff,#30114a);--coral:light-dark(#e8845c,#f0936e);--oncoral:light-dark(#2c1108,#2e1006);
+ --pc:light-dark(#e7d7f2,#432b59);--good:light-dark(#1f7a4d,#7fe0aa);--warn:light-dark(#9a5b00,#ffc56b);--bad:light-dark(#b3261e,#ffb4ab)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 16px 64px}
+h1{font:700 clamp(28px,7vw,40px)/1.05 "Playfair Display",Georgia,serif;margin:8px 0 8px;text-wrap:balance}
+.lead{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border-radius:28px;padding:20px;margin:14px 0;box-shadow:0 1px 2px rgb(0 0 0/.06)}
+.card h2{font-size:18px;margin:0 0 10px}
+.mute{display:flex;gap:10px;align-items:center;background:var(--pc);border-radius:20px;padding:12px 14px;font-size:15px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:15px}
+dt{color:var(--muted)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.btns{display:grid;gap:10px}
+button{font:600 16px Outfit,system-ui,sans-serif;min-height:52px;border:0;border-radius:26px;padding:12px 20px;cursor:pointer;text-align:left;display:flex;flex-direction:column;align-items:flex-start}
+button small{font-weight:400;opacity:.85;font-size:13px}
+.b1{background:var(--coral);color:var(--oncoral)}.b2{background:var(--primary);color:var(--onprimary)}
+.b3{background:var(--surface);color:var(--ink);align-items:center;text-align:center}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.bar{height:10px;background:var(--surface);border-radius:5px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;width:0;background:var(--coral);transition:width .2s}
+#status{font-size:15px;color:var(--muted);min-height:1.5em}
+.verdict{font:700 22px/1.2 Outfit,sans-serif;margin:4px 0 8px}
+.ok{color:var(--good)}.mid{color:var(--warn)}.no{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;text-align:left;border-bottom:1px solid var(--surface)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hidden{display:none}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Can this device run Kokoro?</h1>
+<p class="lead">This page downloads the Kokoro voice to this device and measures how fast it can make speech. It never plays any sound.</p>
+
+<div class="mute"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M23 9l-6 6M17 9l6 6"></path></svg><span>Silent test. The audio is made in memory and thrown away after measuring.</span></div>
+
+<section class="card">
+<h2>This device</h2>
+<dl id="dev"></dl>
+</section>
+
+<section class="card">
+<h2>Run a test</h2>
+<p class="lead" style="margin-bottom:12px">Wi-Fi recommended. The browser keeps the model, so the second run starts faster.</p>
+<div class="btns">
+<button class="b1" id="wasm">Test 1: Processor, WASM<small>Downloads about 92 MB. Works on every device.</small></button>
+<button class="b2" id="gpu">Test 2: Graphics chip, WebGPU<small>Downloads about 330 MB. Fastest, where supported.</small></button>
+</div>
+<div class="bar" aria-hidden="true"><i id="prog"></i></div>
+<div id="status" role="status" aria-live="polite">Waiting for you to pick a test.</div>
+</section>
+
+<section class="card hidden" id="res">
+<h2>Result</h2>
+<div class="verdict" id="verdict"></div>
+<p id="explain" style="margin:0 0 12px"></p>
+<table><thead><tr><th>Test</th><th class="n">Load</th><th class="n">Speech</th><th class="n">Work</th><th class="n">Speed</th></tr></thead><tbody id="rows"></tbody></table>
+<p style="font-size:13px;color:var(--muted)">Speed is seconds of speech made per second of work. Above 1.5× is enough for reading aloud without pauses.</p>
+<button class="b3" id="copy">Copy result</button>
+</section>
+</main>
+<script type="module">
+{
+const $ = (id) => document.getElementById(id);
+const SENTENCES = [
+  "The little duckling looked at his reflection in the clear water.",
+  "He was no longer a clumsy, dark gray bird, ugly and unpleasant to look at.",
+  "He was a swan, and the older swans swam around him and stroked him with their beaks."
+];
+const results = [];
+let gpuOk = false;
+let KokoroTTS = null;
+
+async function deviceInfo() {
+  const ua = navigator.userAgent;
+  let gpu = "No";
+  if (navigator.gpu) {
+    try { const a = await navigator.gpu.requestAdapter(); gpu = a ? "Yes" : "Present, but no adapter"; gpuOk = !!a; }
+    catch { gpu = "Check failed"; }
+  }
+  const rows = [
+    ["Browser", ua.match(/(Chrome|CriOS|Firefox|FxiOS|Safari|SamsungBrowser)\/[\d.]+/)?.[0] || "Unknown"],
+    ["System", ua.match(/Android [\d.]+|iPhone OS [\d_]+|Mac OS X [\d_]+|Windows NT [\d.]+/)?.[0]?.replace(/_/g, ".") || "Unknown"],
+    ["Processor cores", navigator.hardwareConcurrency || "Unknown"],
+    ["Memory, approximate", navigator.deviceMemory ? navigator.deviceMemory + " GB" : "Not shown"],
+    ["WebGPU", gpu]
+  ];
+  $("dev").innerHTML = "";
+  for (const [k, v] of rows) {
+    const dt = document.createElement("dt"); dt.textContent = k;
+    const dd = document.createElement("dd"); dd.textContent = String(v);
+    $("dev").append(dt, dd);
+  }
+  if (!gpuOk) { $("gpu").disabled = true; $("gpu").querySelector("small").textContent = "This browser does not support WebGPU right now."; }
+}
+
+function setStatus(t) { $("status").textContent = t; }
+function setProg(p) { $("prog").style.width = Math.max(0, Math.min(100, p)) + "%"; }
+const fmt = (n, d = 1) => n.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+async function run(kind) {
+  $("wasm").disabled = true; $("gpu").disabled = true;
+  const files = {};
+  try {
+    if (!KokoroTTS) {
+      setStatus("Loading the Kokoro library…");
+      ({ KokoroTTS } = await import("https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js"));
+    }
+    const t0 = performance.now();
+    setStatus("Downloading the model…"); setProg(0);
+    const tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", {
+      dtype: kind === "gpu" ? "fp32" : "q8",
+      device: kind === "gpu" ? "webgpu" : "wasm",
+      progress_callback: (p) => {
+        if (p.status === "progress" && p.file) {
+          files[p.file] = [p.loaded || 0, p.total || 0];
+          let l = 0, t = 0; for (const [a, b] of Object.values(files)) { l += a; t += b; }
+          if (t) { setProg(l / t * 100); setStatus(`Downloading the model: ${fmt(l / 1e6, 0)} of ${fmt(t / 1e6, 0)} MB`); }
+        }
+      }
+    });
+    const loadS = (performance.now() - t0) / 1000;
+    setProg(100);
+    setStatus("Warming up, the first sentence is always slower…");
+    await tts.generate("Hello.", { voice: "af_heart" });
+    let audioS = 0, genS = 0, firstS = 0;
+    for (let i = 0; i < SENTENCES.length; i++) {
+      setStatus(`Making speech, sentence ${i + 1} of ${SENTENCES.length}…`);
+      await new Promise((r) => setTimeout(r, 30));
+      const s = performance.now();
+      const audio = await tts.generate(SENTENCES[i], { voice: "af_heart" });
+      const g = (performance.now() - s) / 1000;
+      if (i === 0) firstS = g;
+      genS += g; audioS += audio.audio.length / audio.sampling_rate;
+    }
+    const rtf = audioS / genS;
+    results.push({ name: kind === "gpu" ? "WebGPU" : "WASM", loadS, audioS, genS, firstS, rtf });
+    show();
+    setStatus("Done. No sound was played.");
+  } catch (e) {
+    setStatus("The test stopped: " + (e && e.message ? e.message : String(e)));
+  } finally {
+    $("wasm").disabled = false; $("gpu").disabled = !gpuOk;
+  }
+}
+
+function show() {
+  $("res").classList.remove("hidden");
+  $("rows").innerHTML = "";
+  for (const r of results) {
+    const tr = document.createElement("tr");
+    for (const [v, n] of [[r.name, 0], [fmt(r.loadS) + " s", 1], [fmt(r.audioS) + " s", 1], [fmt(r.genS) + " s", 1], [fmt(r.rtf, 2) + "×", 1]]) {
+      const td = document.createElement("td"); td.textContent = v; if (n) td.className = "n"; tr.append(td);
+    }
+    $("rows").append(tr);
+  }
+  const best = results.reduce((a, b) => (b.rtf > a.rtf ? b : a));
+  const v = $("verdict");
+  if (best.rtf >= 1.5) { v.textContent = "Yes, this device can run Kokoro"; v.className = "verdict ok";
+    $("explain").textContent = `With ${best.name}, speech is made ${fmt(best.rtf, 1)} times faster than it is read. That is enough for reading aloud without pauses.`; }
+  else if (best.rtf >= 1) { v.textContent = "Borderline"; v.className = "verdict mid";
+    $("explain").textContent = `With ${best.name}, this device only just keeps up at ${fmt(best.rtf, 2)}×. Expect short pauses between sentences.`; }
+  else { v.textContent = "Too slow for live reading"; v.className = "verdict no";
+    $("explain").textContent = `With ${best.name}, making the speech takes longer than listening to it, ${fmt(best.rtf, 2)}×. Pre-rendered audio or a cloud voice fits better here.`; }
+}
+
+$("wasm").addEventListener("click", () => run("wasm"));
+$("gpu").addEventListener("click", () => run("gpu"));
+$("copy").addEventListener("click", async () => {
+  const dev = [...$("dev").children].map((x) => x.textContent).join(" ");
+  const txt = "Sagia Kokoro speed test\n" + dev + "\n" + results.map((r) =>
+    `${r.name}: load ${fmt(r.loadS)} s, speech ${fmt(r.audioS)} s, work ${fmt(r.genS)} s, first sentence ${fmt(r.firstS)} s, speed ${fmt(r.rtf, 2)}×`).join("\n");
+  try { await navigator.clipboard.writeText(txt); $("copy").textContent = "Copied"; }
+  catch { $("copy").textContent = "Could not copy. Take a screenshot instead."; }
+});
+deviceInfo();
+}
+</script>
+</body>
+</html>

@@ -38,6 +38,13 @@
     },
     {
       "paths": [
+        "public/labs/**"
+      ],
+      "origin": "own",
+      "note": "Hidden test pages, not linked from the app. kokoro-test.html loads kokoro-js and the Kokoro-82M model at run time; neither is redistributed here."
+    },
+    {
+      "paths": [
         "public/icons/**"
       ],
       "origin": "own",
