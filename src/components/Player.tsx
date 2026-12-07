@@ -92,6 +92,7 @@ import { AudioCacheStats } from "../services/audioCacheDb";
 import { IS_STATIC_DEMO, demoChunkAt, getDemoRecording, loadDemoManifest } from "../services/demoAudio";
 import { DEMO_STORIES } from "../data/demoStories";
 import { getNextTextChunk, TextChunk } from "../utils/textChunking";
+import { estimateWordTimeline, TimedWord, wordAtRatio } from "../utils/wordTiming";
 import { parseChapters, getChapterAtPosition, Chapter } from "../utils/chapters";
 import {
   getGlobalLexicon,
@@ -214,6 +215,8 @@ export function Player({
   const [demoReady, setDemoReady] = useState(false);
   const activeClipRateRef = useRef<number | null>(null);
   const fellBackFromDemoRef = useRef(false);
+  const activeClipRef = useRef<{ startPos: number; endPos: number; timeline: TimedWord[] } | null>(null);
+  const lastWordStartRef = useRef<number | null>(null);
   const [currentPos, setCurrentPos] = useState(story.lastReadPosition ?? 0);
   const [scrubPos, setScrubPos] = useState<number | null>(null);
   const scrubberRef = useRef<HTMLDivElement | null>(null);
@@ -489,15 +492,20 @@ export function Player({
   useEffect(() => {
     if (!IS_STATIC_DEMO || !demoReady) return;
     const rec = getDemoRecording(story.id, story.content);
-    if (rec && fellBackFromDemoRef.current && voiceSourceRef.current === "device") {
+    if (!rec) return;
+    if (voiceSourceRef.current !== rec.engine) {
       fellBackFromDemoRef.current = false;
-      voiceSourceRef.current = "kokoro";
-      setVoiceSource("kokoro");
+      voiceSourceRef.current = rec.engine;
+      setVoiceSource(rec.engine);
       setFallbackNotice(null);
     }
-    if (rec && selectedKokoroVoiceRef.current !== rec.voice) {
+    if (rec.engine === "kokoro" && selectedKokoroVoiceRef.current !== rec.voice) {
       selectedKokoroVoiceRef.current = rec.voice;
       setSelectedKokoroVoice(rec.voice);
+    }
+    if (rec.engine === "gemini" && selectedGeminiVoiceRef.current !== rec.voice) {
+      selectedGeminiVoiceRef.current = rec.voice;
+      setSelectedGeminiVoice(rec.voice);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [story.id, demoReady]);
@@ -542,6 +550,25 @@ export function Player({
     },
     [],
   );
+
+  // Audio clips carry no word timings, so the word being read is estimated from the clip's progress.
+  useEffect(() => {
+    if (!isPlaying || highlightMode !== "word") return;
+    let frame = 0;
+    const tick = () => {
+      frame = requestAnimationFrame(tick);
+      const audio = audioRef.current;
+      const clip = activeClipRef.current;
+      if (!audio || !clip || audio.paused || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      if (isScrubbingRef.current || isPlayingOfflineRef.current) return;
+      const word = wordAtRatio(clip.timeline, audio.currentTime / audio.duration);
+      if (!word || word.start === lastWordStartRef.current) return;
+      lastWordStartRef.current = word.start;
+      highlightChunk(clip.startPos, clip.endPos, clip.startPos + word.start, clip.startPos + word.end);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [isPlaying, highlightMode, highlightChunk]);
 
   const updateReadPosition = useCallback((pos: number) => {
     const currentStory = storyRef.current;
@@ -678,6 +705,12 @@ export function Player({
       isUnlockingAudioRef.current = false;
       audioRef.current.src = next.url;
       activeClipRateRef.current = next.playbackRate ?? null;
+      activeClipRef.current = {
+        startPos: next.startPos,
+        endPos: next.endPos,
+        timeline: estimateWordTimeline(next.originalText),
+      };
+      lastWordStartRef.current = null;
       audioRef.current.playbackRate =
         next.playbackRate ?? (voiceSourceRef.current === "kokoro" ? 1 : playbackRateRef.current);
       audioRef.current
@@ -723,12 +756,14 @@ export function Player({
         };
       }
     } else {
+      const engine = voiceSourceRef.current;
       chunk =
-        (voiceSourceRef.current === "kokoro" &&
+        (engine !== "device" &&
           demoChunkAt(
             currentStory.id,
             currentStory.content,
-            selectedKokoroVoiceRef.current,
+            engine,
+            engine === "kokoro" ? selectedKokoroVoiceRef.current : selectedGeminiVoiceRef.current,
             nextBufferPosRef.current,
           )) ||
         getNextTextChunk(currentStory.content, nextBufferPosRef.current, isFirstChunk);
@@ -850,7 +885,7 @@ export function Player({
 
       const isQuotaError = err instanceof TtsError && err.isQuotaError;
       const isDemoMiss = err instanceof TtsError && err.isDemoMiss;
-      if ((isQuotaError && voiceSourceRef.current === "gemini") || isDemoMiss) {
+      if ((isQuotaError && !IS_STATIC_DEMO && voiceSourceRef.current === "gemini") || isDemoMiss) {
         switchedToOffline = true;
         voiceSourceRef.current = "device";
         setVoiceSource("device");
@@ -860,7 +895,7 @@ export function Player({
             ? {
                 title: "Switched to your device's voices",
                 body: err.message,
-                short: "Kokoro has no recording here, so your device's voice reads on.",
+                short: "There is no recording here, so your device's voice reads on.",
               }
             : {
                 title: "Gemini Cloud quota reached",
@@ -1556,7 +1591,7 @@ export function Player({
   const handleTestPronunciation = (spokenText: string) => {
     stopPreview();
     // The web build has recordings of whole stories only, so single words use the device voice.
-    if (voiceSource === "device" || (IS_STATIC_DEMO && voiceSource === "kokoro")) {
+    if (voiceSource === "device" || IS_STATIC_DEMO) {
       if (typeof window === "undefined" || !window.speechSynthesis) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(spokenText);
@@ -1833,7 +1868,12 @@ export function Player({
                           { id: "device", label: "Device (Offline)" },
                         ] as const
                       )
-                        .filter((opt) => !IS_STATIC_DEMO || opt.id !== "gemini")
+                        .filter(
+                          (opt) =>
+                            !IS_STATIC_DEMO ||
+                            opt.id !== "gemini" ||
+                            getDemoRecording(story.id, story.content)?.engine === "gemini",
+                        )
                         .map((opt) => (
                         <button
                           key={opt.id}

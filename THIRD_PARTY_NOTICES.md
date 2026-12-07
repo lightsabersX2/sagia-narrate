@@ -8,7 +8,7 @@ The sample stories in `src/data/demoStories.ts` are in the public domain worldwi
 
 - **The Happy Prince** by Oscar Wilde, from The Happy Prince and Other Tales, David Nutt, London 1888.
 - **Le petit Chaperon rouge** by Charles Perrault, 1697, in the edition by Pierre Féron, Casterman 1902, as transcribed on French Wikisource.
-- **The Ugly Duckling** is a short retelling of the tale by Hans Christian Andersen, 1843.
+- **The Ugly Duckling** by Hans Christian Andersen, 1843, translated by Mrs H. B. Paull, from Hans Andersen's Fairy Tales, Frederick Warne, London, 1888 edition, as transcribed on English Wikisource.
 
 ## Kokoro-82M
 

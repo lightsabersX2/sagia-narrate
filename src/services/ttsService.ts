@@ -23,7 +23,7 @@ export interface TtsAudioResult {
 }
 
 export const DEMO_MISS_MESSAGE =
-  "On this page, Kokoro reads only the sample stories in their own voice. Run Sagia Narrate on your computer to hear your own text with Kokoro.";
+  "On this page, only the sample stories have recordings, each in its own voice. Run Sagia Narrate on your computer to hear your own text with Kokoro or Gemini.";
 
 const memoryCache = new Map<string, { blob: Blob; tokenCount: number }>();
 
@@ -185,6 +185,17 @@ export async function generateGeminiTTS(
       return { ...diskHit, fromCache: true, cacheKey };
     }
   }
+
+  await loadDemoManifest();
+  if (hasDemoAudio(cacheKey)) {
+    const blob = await fetchDemoAudio(cacheKey, signal);
+    if (blob) {
+      const entry = { blob, tokenCount: 0 };
+      setMemoryCached(cacheKey, entry);
+      return { ...entry, fromCache: true, cacheKey };
+    }
+  }
+  if (IS_STATIC_DEMO) throw new TtsError(DEMO_MISS_MESSAGE, 404, false, true);
 
   let lastError: unknown;
 
