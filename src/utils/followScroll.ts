@@ -2,16 +2,16 @@
  * Follow mode: decides when the reader should scroll to keep the spoken word in view.
  *
  * The reader only moves when the word leaves a calm band in the middle of the view,
- * so the text does not jitter on every word. When it moves, the word lands a bit
- * above the middle, which leaves room to read ahead.
+ * so the text does not jitter on every word. When it moves, the word lands just
+ * above the middle, so the line being read stays near the centre of the view.
  */
 
 /** Top edge of the calm band, as a share of the reader's height. */
-export const FOLLOW_BAND_TOP = 0.15;
+export const FOLLOW_BAND_TOP = 0.3;
 /** Bottom edge of the calm band, as a share of the reader's height. */
-export const FOLLOW_BAND_BOTTOM = 0.7;
+export const FOLLOW_BAND_BOTTOM = 0.6;
 /** Where the word lands after a follow scroll, as a share of the reader's height. */
-export const FOLLOW_ANCHOR = 0.35;
+export const FOLLOW_ANCHOR = 0.42;
 
 export interface FollowGeometry {
   /** Visible height of the reader. */

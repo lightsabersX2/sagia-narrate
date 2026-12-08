@@ -86,7 +86,6 @@ interface Props {
   onOpenGlossary: () => void;
   onAddGlossaryEntry: (entry: Omit<GlossaryEntry, "id" | "addedAt" | "learned" | "srsStep">) => void;
   onSpeakWord: (word: string) => void;
-  onExitFollowAlong: () => void;
   onSeekToPosition: (pos: number) => void;
   onSave: (story: Story) => void;
   onClear: () => void;
@@ -126,7 +125,6 @@ export function StoryEditor({
   onOpenGlossary,
   onAddGlossaryEntry,
   onSpeakWord,
-  onExitFollowAlong,
   onSeekToPosition,
   onSave,
   onClear,
@@ -240,11 +238,14 @@ export function StoryEditor({
   }, [isDirty]);
 
   const [showTypeControls, setShowTypeControls] = useState(false);
+  const [editing, setEditing] = useState(false);
+  useEffect(() => setEditing(false), [story?.id]);
   const highlightMode = readingPrefs.highlightMode;
   const isPronounceMode = readingPrefs.wordClickMode === "pronounce";
   const showLiveReader = Boolean(
     story &&
       !isDirty &&
+      !editing &&
       ((highlightMode !== "off" && highlight) || isPronounceMode),
   );
 
@@ -305,8 +306,13 @@ export function StoryEditor({
     if (!target || !container) return null;
     const cRect = container.getBoundingClientRect();
     const tRect = target.getBoundingClientRect();
+    // The floating player covers the bottom of the reader on small screens; follow within what is visible.
+    const player = document.querySelector('aside[aria-label="Audio narration player"] .sagia-floating-dock');
+    const playerTop = player ? player.getBoundingClientRect().top : Infinity;
+    const visibleBottom = Math.min(cRect.bottom, playerTop - 8, window.innerHeight);
+    const viewHeight = Math.max(120, Math.min(container.clientHeight, visibleBottom - Math.max(cRect.top, 0)));
     return {
-      viewHeight: container.clientHeight,
+      viewHeight,
       scrollTop: container.scrollTop,
       scrollHeight: container.scrollHeight,
       targetTop: tRect.top - cRect.top + container.scrollTop,
@@ -738,6 +744,21 @@ export function StoryEditor({
         </div>
 
         <div className="flex items-center gap-2 shrink-0 self-start">
+          {editing && story && (
+            <button
+              type="button"
+              onClick={() => {
+                if (isDirty) handleSave();
+                setEditing(false);
+              }}
+              disabled={isDirty && (!title.trim() || !content.trim())}
+              title="Finish editing and return to reading"
+              className="flex items-center gap-1.5 min-h-11 sm:min-h-0 px-4 sm:px-3.5 py-2 rounded-full bg-text-burgundy text-bg-beige text-sm sm:text-xs font-semibold cursor-pointer disabled:opacity-45"
+            >
+              <Check size={14} aria-hidden="true" />
+              <span>Done</span>
+            </button>
+          )}
           {/* Compact contextual Save pill — only appears when there are unsaved changes or right after saving */}
           <AnimatePresence mode="wait">
             {isDirty ? (
@@ -1040,7 +1061,7 @@ export function StoryEditor({
                 onClick={() => {
                   setTappedWord(null);
                   if (isPronounceMode) onChangePrefs({ wordClickMode: "jump" });
-                  if (highlightMode !== "off" && highlight) onExitFollowAlong();
+                  setEditing(true);
                 }}
                 title="Switch back to editable text"
                 className="flex items-center gap-1.5 sm:gap-1 min-h-11 sm:min-h-0 px-3.5 sm:px-2 sm:py-0.5 rounded-full bg-white text-text-burgundy font-medium border border-text-burgundy/10 hover:bg-bg-beige cursor-pointer"

@@ -264,7 +264,6 @@ export default function App() {
               onOpenGlossary={() => setGlossaryOpen(true)}
               onAddGlossaryEntry={handleAddGlossaryEntry}
               onSpeakWord={handleSpeakWord}
-              onExitFollowAlong={() => handleChangeHighlightMode("off")}
               onSeekToPosition={handleSeekFromReader}
               onSave={handleSaveStory}
               onClear={() => {

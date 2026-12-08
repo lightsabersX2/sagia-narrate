@@ -5,17 +5,17 @@ const base = { viewHeight: 400, scrollTop: 0, scrollHeight: 4000, targetHeight: 
 
 describe("followScrollTarget", () => {
   it("stays put while the word is inside the calm band", () => {
-    expect(followScrollTarget({ ...base, targetTop: 100 })).toBeNull();
-    expect(followScrollTarget({ ...base, targetTop: 250 })).toBeNull();
+    expect(followScrollTarget({ ...base, targetTop: 130 })).toBeNull();
+    expect(followScrollTarget({ ...base, targetTop: 210 })).toBeNull();
   });
 
   it("scrolls when the word passes the lower edge of the band", () => {
-    // 300 + 24 > 400 * 0.7, so the word lands at 35 % of the view.
-    expect(followScrollTarget({ ...base, targetTop: 300 })).toBe(300 - 140);
+    // 230 + 24 > 400 * 0.6, so the word lands at 42 % of the view.
+    expect(followScrollTarget({ ...base, targetTop: 230 })).toBe(230 - 168);
   });
 
   it("scrolls back when the word is above the view, for example after a jump", () => {
-    expect(followScrollTarget({ ...base, scrollTop: 2000, targetTop: 500 })).toBe(500 - 140);
+    expect(followScrollTarget({ ...base, scrollTop: 2000, targetTop: 500 })).toBe(500 - 168);
   });
 
   it("never scrolls past the start or the end of the text", () => {
