@@ -11,6 +11,9 @@ import {
   SlidersHorizontal,
   Headphones,
   Repeat,
+  Cloud,
+  Cpu,
+  Smartphone,
 } from "lucide-react";
 
 function Replay10Icon({ className = "w-[22px] h-[22px]" }: { className?: string }) {
@@ -95,6 +98,7 @@ import {
   BROWSER_KOKORO_DOWNLOAD_MB,
   enableBrowserKokoro,
   isBrowserKokoroEnabled,
+  removeBrowserKokoro,
   onBrowserKokoroProgress,
 } from "../services/browserKokoro";
 import { getNextTextChunk, TextChunk } from "../utils/textChunking";
@@ -144,6 +148,19 @@ function formatRemainingTime(remainingChars: number, rate: number): string {
 }
 
 const SPEEDS = [0.8, 1, 1.2, 1.5, 2] as const;
+// One line under the engine switch saying where the voice comes from; recorded is true for a sample story's recording.
+const ENGINE_CAPTION: Record<VoiceEngine, (recorded: boolean) => string> = {
+  kokoro: (recorded) =>
+    recorded
+      ? "Kokoro is an open voice model. This story was recorded with it in advance."
+      : IS_STATIC_DEMO
+        ? "Kokoro is an open voice model. Here it reads your English text inside this browser."
+        : "Kokoro is an open voice model that runs on your computer.",
+  gemini: (recorded) =>
+    recorded ? "Gemini voices come from Google. This story was recorded with them in advance." : "Gemini voices come from Google's cloud. Your text is sent to Google.",
+  device: () => "Device voices are built into your phone or computer and work offline.",
+};
+
 const MAX_QUEUE_SIZE = 2; // Keep prefetch lean to respect API rate limits
 // Recordings cost nothing to fetch, so buffer further ahead; a locked phone may delay fetching.
 const RECORDING_QUEUE_SIZE = 5;
@@ -1235,8 +1252,18 @@ export function Player({
     [isPlaying, stopPlayback, stopPreview],
   );
 
-  const handleUseBrowserKokoro = () => {
+  const [kokoroConsentOpen, setKokoroConsentOpen] = useState(false);
+  const [browserKokoroOn, setBrowserKokoroOn] = useState(() => isBrowserKokoroEnabled());
+  const handleUseBrowserKokoro = () => setKokoroConsentOpen(true);
+  const handleRemoveBrowserKokoro = async () => {
+    await removeBrowserKokoro();
+    setBrowserKokoroOn(false);
+    stopPlayback();
+  };
+  const confirmBrowserKokoro = () => {
+    setKokoroConsentOpen(false);
     enableBrowserKokoro();
+    setBrowserKokoroOn(true);
     setFallbackNotice(null);
     fellBackFromDemoRef.current = false;
     if (!/^[ab][fm]_/.test(selectedKokoroVoiceRef.current)) {
@@ -1247,6 +1274,23 @@ export function Player({
     setVoiceSource("kokoro");
     stopPlayback();
   };
+
+  // On the web, a sample story offers its recording and the device voices; other text offers Kokoro in the
+  // browser and the device voices. Gemini is only offered when Sagia runs on your own computer.
+  const webRecording = IS_STATIC_DEMO && demoReady ? getDemoRecording(story.id, story.content) : null;
+  const engineOptions: { id: VoiceEngine; label: string; Icon: typeof Cpu }[] = IS_STATIC_DEMO
+    ? [
+        webRecording
+          ? { id: webRecording.engine, label: "Recorded", Icon: Headphones }
+          : { id: "kokoro", label: "Kokoro", Icon: Cpu },
+        { id: "device", label: "Device", Icon: Smartphone },
+      ]
+    : [
+        { id: "kokoro", label: "Kokoro", Icon: Cpu },
+        { id: "gemini", label: "Gemini", Icon: Cloud },
+        { id: "device", label: "Device", Icon: Smartphone },
+      ];
+  const showVoicePicker = !(webRecording && voiceSource === webRecording.engine);
 
   const handleVoiceSourceSwitch = (nextSource: VoiceEngine) => {
     if (nextSource === voiceSource) return;
@@ -1907,44 +1951,45 @@ export function Player({
                 >
                   <div className="border-b border-text-burgundy/8 px-3.5 sm:px-6 pt-4 pb-4 max-h-[64vh] overflow-y-auto flex flex-col gap-4">
                     <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+                    <p className="order-last w-full text-xs text-text-burgundy/65 leading-snug flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span>
+                        {webRecording && voiceSource === webRecording.engine
+                          ? "This story was recorded in advance, so it plays right away."
+                          : ENGINE_CAPTION[voiceSource](false)}
+                      </span>
+                      {IS_STATIC_DEMO && voiceSource === "kokoro" && browserKokoroOn && (
+                        <button type="button" onClick={() => void handleRemoveBrowserKokoro()} className="underline font-medium cursor-pointer">
+                          Remove Kokoro from This Browser
+                        </button>
+                      )}
+                    </p>
                   <div className="flex flex-wrap items-center gap-2">
                     <div
                       className="flex items-center gap-0.5 bg-surface-gray p-0.5 rounded-xl border border-text-burgundy/8"
                       role="group"
                       aria-label="Voice engine"
                     >
-                      {(
-                        [
-                          { id: "gemini", label: "Gemini Cloud" },
-                          { id: "kokoro", label: "Kokoro AI" },
-                          { id: "device", label: "Device (Offline)" },
-                        ] as const
-                      )
-                        .filter(
-                          (opt) =>
-                            !IS_STATIC_DEMO ||
-                            opt.id !== "gemini" ||
-                            getDemoRecording(story.id, story.content)?.engine === "gemini",
-                        )
-                        .map((opt) => (
+                      {engineOptions.map((opt) => (
                         <button
                           key={opt.id}
                           type="button"
                           onClick={() => handleVoiceSourceSwitch(opt.id)}
                           aria-pressed={voiceSource === opt.id}
-                          className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                          className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                             voiceSource === opt.id
                               ? "bg-white text-text-burgundy shadow-xs"
                               : "text-text-burgundy/60 hover:text-text-burgundy"
                           }`}
                         >
+                          <opt.Icon size={13} aria-hidden="true" />
                           {opt.label}
                         </button>
                       ))}
                     </div>
 
-                    <div className="md:hidden">
+                    <div className={showVoicePicker ? "md:hidden" : "hidden"}>
                       <VoicePicker
+                        engine={voiceSource}
                         groups={activeGroups}
                         selectedId={activeVoiceId}
                         onSelect={handleSelectVoice}
@@ -2378,8 +2423,18 @@ export function Player({
 
               {/* Right: Voice Picker, Speed, Bookmark & Expand Drawer */}
               <div className="flex items-center justify-end gap-1.5">
-                <div className="hidden md:block">
+                {!showVoicePicker && (
+                  <span
+                    title="This story was recorded in advance"
+                    className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-gray text-sm font-medium text-text-burgundy"
+                  >
+                    <Headphones size={14} className="text-text-burgundy/60" aria-hidden="true" />
+                    Recorded
+                  </span>
+                )}
+                <div className={showVoicePicker ? "hidden md:block" : "hidden"}>
                   <VoicePicker
+                    engine={voiceSource}
                     groups={activeGroups}
                     selectedId={activeVoiceId}
                     onSelect={handleSelectVoice}
@@ -2445,6 +2500,69 @@ export function Player({
           </div>
         </div>
       </motion.aside>
+
+      <AnimatePresence>
+        {kokoroConsentOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="fixed inset-0 z-[70] bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-6"
+            onClick={() => setKokoroConsentOpen(false)}
+          >
+            <motion.div
+              initial={{ y: 16, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 16, opacity: 0 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="kokoro-consent-title"
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.key === "Escape" && setKokoroConsentOpen(false)}
+              className="w-full max-w-md bg-card-bg rounded-[28px] shadow-2xl p-6 flex flex-col gap-4 text-text-burgundy"
+            >
+              <h2 id="kokoro-consent-title" className="text-lg font-semibold">
+                Download Kokoro to This Browser?
+              </h2>
+              <p className="text-sm leading-relaxed text-text-burgundy/80">
+                Kokoro is an open voice model. Your browser downloads it once from Hugging Face, about{" "}
+                {BROWSER_KOKORO_DOWNLOAD_MB} MB, and keeps it to read your English text. Your text stays on this device.
+              </p>
+              <p className="text-sm leading-relaxed text-text-burgundy/80">
+                To remove it, choose Remove Kokoro from This Browser in the voice settings, or clear this site&apos;s data
+                in your browser.
+              </p>
+              <a
+                href="https://github.com/lightsabersX2/sagia-narrate#kokoro-in-your-browser"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-medium underline self-start"
+              >
+                Read more about Kokoro
+              </a>
+              <div className="flex gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setKokoroConsentOpen(false)}
+                  className="flex-1 min-h-11 rounded-full border border-text-burgundy/15 text-sm font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={confirmBrowserKokoro}
+                  className="flex-1 min-h-11 rounded-full bg-text-burgundy text-bg-beige text-sm font-semibold cursor-pointer"
+                >
+                  Download
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <PronunciationSheet
         open={showPronunciation}

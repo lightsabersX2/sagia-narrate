@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
-import { ChevronDown, Search, Volume2, Square, Check, X, Loader2, Star } from "lucide-react";
+import { ChevronDown, Search, Volume2, Square, Check, X, Loader2, Star, Cloud, Cpu, Smartphone } from "lucide-react";
 import { VoiceGroup, VoiceItem } from "../data/voices";
 
 interface Props {
@@ -15,9 +15,14 @@ interface Props {
   placeholder?: string;
   dropDirection?: "up" | "down";
   compact?: boolean;
+  /** Which engine the voices belong to, shown as an icon so a voice's source is always visible. */
+  engine?: "kokoro" | "gemini" | "device";
 }
 
+const ENGINE_NAME = { kokoro: "Kokoro", gemini: "Gemini", device: "Device" } as const;
+
 export function VoicePicker({
+  engine,
   groups,
   selectedId,
   onSelect,
@@ -131,7 +136,7 @@ export function VoicePicker({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Select narrator voice"
-        title={`Narrator voice: ${selectedVoice?.name ?? placeholder}`}
+        title={`${engine ? `${ENGINE_NAME[engine]} voice` : "Narrator voice"}: ${selectedVoice?.name ?? placeholder}`}
         className={`flex items-center gap-1.5 bg-surface-gray hover:bg-surface-gray/80 rounded-full border border-transparent focus:border-accent-lavender/60 cursor-pointer transition-colors text-text-burgundy font-medium ${
           compact
             ? "px-2.5 py-1.5 text-xs max-w-[155px]"
@@ -145,6 +150,7 @@ export function VoicePicker({
             aria-hidden="true"
           />
         )}
+        {engine && <EngineIcon engine={engine} size={compact ? 12 : 14} />}
         <span className="truncate">{selectedVoice?.name ?? placeholder}</span>
         {!compact && selectedVoice?.badge && (
           <span className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-accent-lavender/35 text-text-burgundy shrink-0">
@@ -334,4 +340,9 @@ export function VoicePicker({
       )}
     </div>
   );
+}
+
+function EngineIcon({ engine, size }: { engine: "kokoro" | "gemini" | "device"; size: number }) {
+  const Icon = engine === "gemini" ? Cloud : engine === "kokoro" ? Cpu : Smartphone;
+  return <Icon size={size} className="shrink-0 text-text-burgundy/60" aria-label={ENGINE_NAME[engine]} />;
 }

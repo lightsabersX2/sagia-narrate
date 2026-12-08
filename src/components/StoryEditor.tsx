@@ -1134,10 +1134,11 @@ export function StoryEditor({
           <button
             type="button"
             onClick={handleScrollToActive}
-            className="sagia-follow-return fixed bottom-[6.5rem] sm:absolute sm:bottom-3 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap flex items-center gap-2 min-h-11 px-4 rounded-full bg-text-burgundy text-bg-beige text-sm font-semibold shadow-md cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-burgundy"
+            aria-label="Back to reading position"
+            className="sagia-follow-return absolute top-2 right-3 z-20 whitespace-nowrap flex items-center gap-1.5 min-h-10 sm:min-h-9 px-3 rounded-full bg-text-burgundy/90 text-bg-beige text-xs font-semibold shadow-md backdrop-blur-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-burgundy"
           >
-            <LocateFixed size={16} aria-hidden="true" />
-            <span>Back to reading position</span>
+            <LocateFixed size={14} aria-hidden="true" />
+            <span>Back to reading</span>
           </button>
         )}
         </div>

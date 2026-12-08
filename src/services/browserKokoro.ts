@@ -70,6 +70,23 @@ export function enableBrowserKokoro(): void {
   getWorker().postMessage({ type: "load" });
 }
 
+/** Removes the downloaded model from this browser and turns the engine off. */
+export async function removeBrowserKokoro(): Promise<void> {
+  try {
+    localStorage.removeItem(ENABLED_KEY);
+  } catch {
+    // Nothing to remove.
+  }
+  worker?.terminate();
+  worker = null;
+  emit({ loaded: 0, total: 0, ready: false, error: undefined });
+  if (typeof caches !== "undefined") {
+    for (const name of await caches.keys()) {
+      if (name.includes("transformers")) await caches.delete(name);
+    }
+  }
+}
+
 export function synthesizeInBrowser(text: string, voice: string, speed: number, signal?: AbortSignal): Promise<Blob> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) return reject(new DOMException("Aborted", "AbortError"));

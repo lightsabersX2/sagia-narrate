@@ -24,6 +24,14 @@ Sagia Narrate has three voice engines:
 
 [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) is an open text-to-speech model under the Apache 2.0 licence. Kokoro speaks American and British English, Spanish, French, Hindi, Italian, Japanese, Brazilian Portuguese and Mandarin Chinese. Kokoro has no Swedish voice.
 
+## Kokoro in your browser
+
+On the web version, Sagia Narrate can read your own English text with Kokoro inside your browser. Before anything is downloaded, Sagia asks you first.
+
+- **What is downloaded:** the Kokoro-82M voice model, about 90 MB, from [Hugging Face](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX). The browser downloads it once and keeps it.
+- **Your text:** stays on your device. Kokoro runs on your device's processor or graphics chip.
+- **Remove it:** choose Remove Kokoro from This Browser in the voice settings, or clear the site's data in your browser settings.
+
 ## Run it on your computer
 
 You need [Node.js](https://nodejs.org) 20 or newer.
