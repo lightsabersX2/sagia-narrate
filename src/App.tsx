@@ -29,7 +29,7 @@ export default function App() {
   const [activeHighlight, setActiveHighlight] = useState<ActiveHighlight | null>(null);
   const [seekRequest, setSeekRequest] = useState<{ pos: number; nonce: number } | null>(null);
   const [loopRange, setLoopRange] = useState<LoopRange | null>(null);
-  const [speakRequest, setSpeakRequest] = useState<{ word: string; nonce: number } | null>(null);
+  const [speakRequest, setSpeakRequest] = useState<{ word: string; pos?: number; nonce: number } | null>(null);
   const [glossaryOpen, setGlossaryOpen] = useState(false);
   const [mobileLibraryOpen, setMobileLibraryOpen] = useState(false);
   const [showDesignSystem, setShowDesignSystem] = useState(
@@ -160,9 +160,9 @@ export default function App() {
     setSeekRequest((prev) => ({ pos, nonce: (prev?.nonce ?? 0) + 1 }));
   }, []);
 
-  const handleSpeakWord = useCallback((word: string) => {
+  const handleSpeakWord = useCallback((word: string, pos?: number) => {
     if (!word.trim()) return;
-    setSpeakRequest((prev) => ({ word: word.trim(), nonce: (prev?.nonce ?? 0) + 1 }));
+    setSpeakRequest((prev) => ({ word: word.trim(), pos, nonce: (prev?.nonce ?? 0) + 1 }));
   }, []);
 
   const handleAddGlossaryEntry = useCallback(

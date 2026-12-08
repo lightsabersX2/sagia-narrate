@@ -85,7 +85,7 @@ interface Props {
   glossaryCount: number;
   onOpenGlossary: () => void;
   onAddGlossaryEntry: (entry: Omit<GlossaryEntry, "id" | "addedAt" | "learned" | "srsStep">) => void;
-  onSpeakWord: (word: string) => void;
+  onSpeakWord: (word: string, pos?: number) => void;
   onSeekToPosition: (pos: number) => void;
   onSave: (story: Story) => void;
   onClear: () => void;
@@ -473,7 +473,7 @@ export function StoryEditor({
             setTappedWord(null);
             tappedWordTimerRef.current = null;
           }, 2200);
-          onSpeakWord(hit.word);
+          onSpeakWord(hit.word, hit.start);
         }
         return;
       }

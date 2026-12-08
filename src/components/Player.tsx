@@ -103,6 +103,10 @@ import {
 } from "../services/browserKokoro";
 import { getNextTextChunk, TextChunk } from "../utils/textChunking";
 import { estimateWordTimeline, TimedWord, wordAtRatio } from "../utils/wordTiming";
+import { deviceVoiceFor, languageTag } from "../utils/language";
+import { hashCacheKey } from "../services/audioCacheDb";
+import { fetchDemoAudio } from "../services/demoAudio";
+import { sanitizeTtsText } from "../utils/ttsText";
 import { parseChapters, getChapterAtPosition, chapterLabelPrefix, Chapter } from "../utils/chapters";
 import {
   getGlobalLexicon,
@@ -132,6 +136,8 @@ import { BookmarkList } from "./BookmarkList";
 import { SpeedSliderPopover } from "./SpeedSliderPopover";
 import { extractSentenceBounds, extractWordAtOffset } from "../utils/dictionary";
 
+const NON_ENGLISH_KOKORO_MESSAGE =
+  "Kokoro in this browser speaks English only, so your device's voice reads this story.";
 const SLEEP_MODES: SleepTimerMode[] = ["off", "5m", "15m", "30m", "chapter"];
 
 function formatRemainingTime(remainingChars: number, rate: number): string {
@@ -188,7 +194,7 @@ interface Props {
   seekRequest: { pos: number; nonce: number } | null;
   loopRange: LoopRange | null;
   onClearLoop: () => void;
-  speakRequest: { word: string; nonce: number } | null;
+  speakRequest: { word: string; pos?: number; nonce: number } | null;
   onOpenGlossary: () => void;
   onPatchStory: (
     storyId: string,
@@ -665,10 +671,10 @@ export function Player({
         const session = sessionIdRef.current;
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(next.text);
-        const voices = speechVoicesRef.current;
-        const matchVoice =
-          voices.find((v) => v.name === selectedDeviceVoiceRef.current) ?? voices[0];
+        const matchVoice = deviceVoiceFor(speechVoicesRef.current, selectedDeviceVoiceRef.current, storyRef.current.language);
         if (matchVoice) utterance.voice = matchVoice;
+        const tag = languageTag(storyRef.current.language);
+        if (tag) utterance.lang = matchVoice?.lang ?? tag;
         utterance.rate = playbackRateRef.current;
 
         // Live word-by-word highlight tracking for local Device TTS
@@ -854,6 +860,17 @@ export function Player({
     let switchedToOffline = false;
 
     try {
+      // Kokoro in the browser has English voices only, so it never reads other languages with an English accent.
+      const storyTag = languageTag(currentStory.language);
+      if (
+        IS_STATIC_DEMO &&
+        currentSource === "kokoro" &&
+        storyTag &&
+        storyTag !== "en" &&
+        !demoChunkAt(currentStory.id, currentStory.content, "kokoro", selectedKokoroVoiceRef.current, chunk.startPos)
+      ) {
+        throw new TtsError(NON_ENGLISH_KOKORO_MESSAGE, 404, false, true);
+      }
       const result =
         currentSource === "kokoro"
           ? await generateKokoroTTS(
@@ -922,7 +939,19 @@ export function Player({
 
       const isQuotaError = err instanceof TtsError && err.isQuotaError;
       const isDemoMiss = err instanceof TtsError && err.isDemoMiss;
-      if ((isQuotaError && !IS_STATIC_DEMO && voiceSourceRef.current === "gemini") || isDemoMiss) {
+      const isOffline = IS_STATIC_DEMO && typeof navigator !== "undefined" && navigator.onLine === false;
+      if (isOffline && !isDemoMiss) {
+        switchedToOffline = true;
+        voiceSourceRef.current = "device";
+        setVoiceSource("device");
+        fellBackFromDemoRef.current = true;
+        setFallbackNotice({
+          title: "Switched to your device's voices",
+          body: "You are offline, so the recording cannot load. Your device's voice reads on.",
+          short: "You are offline, so your device's voice reads on.",
+        });
+        setError(null);
+      } else if ((isQuotaError && !IS_STATIC_DEMO && voiceSourceRef.current === "gemini") || isDemoMiss) {
         switchedToOffline = true;
         voiceSourceRef.current = "device";
         setVoiceSource("device");
@@ -932,8 +961,12 @@ export function Player({
             ? {
                 title: "Switched to your device's voices",
                 body: err.message,
-                short: "There is no recording here, so your device's voice reads on.",
-                offerBrowserKokoro: currentSource === "kokoro" && !isBrowserKokoroEnabled(),
+                short:
+                  err.message === NON_ENGLISH_KOKORO_MESSAGE
+                    ? "Kokoro speaks English only here, so your device's voice reads on."
+                    : "There is no recording here, so your device's voice reads on.",
+                offerBrowserKokoro:
+                  currentSource === "kokoro" && !isBrowserKokoroEnabled() && err.message !== NON_ENGLISH_KOKORO_MESSAGE,
               }
             : {
                 title: "Gemini Cloud quota reached",
@@ -1278,10 +1311,14 @@ export function Player({
   // On the web, a sample story offers its recording and the device voices; other text offers Kokoro in the
   // browser and the device voices. Gemini is only offered when Sagia runs on your own computer.
   const webRecording = IS_STATIC_DEMO && demoReady ? getDemoRecording(story.id, story.content) : null;
+  const recordedVoiceName = webRecording
+    ? ((webRecording.engine === "kokoro" ? KOKORO_VOICES : GEMINI_VOICES).find((v) => v.id === webRecording.voice)?.name ??
+      webRecording.voice)
+    : "";
   const engineOptions: { id: VoiceEngine; label: string; Icon: typeof Cpu }[] = IS_STATIC_DEMO
     ? [
         webRecording
-          ? { id: webRecording.engine, label: "Recorded", Icon: Headphones }
+          ? { id: webRecording.engine, label: `Recorded: ${recordedVoiceName}`, Icon: Headphones }
           : { id: "kokoro", label: "Kokoro", Icon: Cpu },
         { id: "device", label: "Device", Icon: Smartphone },
       ]
@@ -1666,17 +1703,61 @@ export function Player({
     saveGlobalLexicon(next);
   };
 
-  const handleTestPronunciation = (spokenText: string) => {
+  const speakWithDevice = (spokenText: string) => {
+    if (typeof window === "undefined" || !window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(spokenText);
+    const match = deviceVoiceFor(speechVoicesRef.current, selectedDeviceVoiceRef.current, story.language);
+    if (match) u.voice = match;
+    const tag = languageTag(story.language);
+    if (tag) u.lang = match?.lang ?? tag;
+    u.rate = playbackRateRef.current;
+    window.speechSynthesis.speak(u);
+  };
+
+  // In a recorded story, a tapped word plays from the recording in the narrator's voice.
+  const playWordFromRecording = async (pos: number): Promise<boolean> => {
+    const rec = getDemoRecording(story.id, story.content);
+    if (!rec || voiceSourceRef.current !== rec.engine) return false;
+    const chunk = demoChunkAt(story.id, story.content, rec.engine, rec.voice, pos);
+    if (!chunk) return false;
+    const key = await hashCacheKey(rec.engine, rec.voice, 1, sanitizeTtsText(chunk.text));
+    const blob = await fetchDemoAudio(key).catch(() => null);
+    if (!blob) return false;
+    const word = estimateWordTimeline(chunk.text).find((w) => pos - chunk.startPos >= w.start && pos - chunk.startPos < w.end);
+    if (!word) return false;
+    const url = URL.createObjectURL(blob);
+    previewBlobUrlRef.current = url;
+    const a = new Audio(url);
+    previewAudioRef.current = a;
+    await new Promise<void>((resolve) => {
+      a.onloadedmetadata = () => resolve();
+      a.onerror = () => resolve();
+    });
+    if (!Number.isFinite(a.duration) || a.duration <= 0) return false;
+    const start = Math.max(0, word.from * a.duration - 0.06);
+    const end = Math.min(a.duration, word.to * a.duration + 0.1);
+    a.currentTime = start;
+    a.ontimeupdate = () => {
+      if (a.currentTime >= end) stopPreview();
+    };
+    a.onended = () => stopPreview();
+    await a.play().catch(() => stopPreview());
+    return true;
+  };
+
+  const handleTestPronunciation = (spokenText: string, pos?: number) => {
     stopPreview();
-    // The web build has recordings of whole stories only, so single words use the device voice.
+    if (typeof pos === "number" && getDemoRecording(story.id, story.content)) {
+      if (isPlaying) stopPlayback();
+      void playWordFromRecording(pos).then((played) => {
+        if (!played) speakWithDevice(spokenText);
+      });
+      return;
+    }
+    // The web build has recordings of whole stories only, so other single words use the device voice.
     if (voiceSource === "device" || IS_STATIC_DEMO) {
-      if (typeof window === "undefined" || !window.speechSynthesis) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(spokenText);
-      const match = speechVoicesRef.current.find((v) => v.name === selectedDeviceVoiceRef.current);
-      if (match) u.voice = match;
-      u.rate = playbackRateRef.current;
-      window.speechSynthesis.speak(u);
+      speakWithDevice(spokenText);
       return;
     }
 
@@ -1709,7 +1790,7 @@ export function Player({
   useEffect(() => {
     if (!speakRequest || speakRequest.nonce === lastSpeakNonceRef.current) return;
     lastSpeakNonceRef.current = speakRequest.nonce;
-    handleTestPronunciation(speakRequest.word);
+    handleTestPronunciation(speakRequest.word, speakRequest.pos);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [speakRequest]);
 
@@ -1956,7 +2037,7 @@ export function Player({
                     <p className="order-last w-full text-xs text-text-burgundy/65 leading-snug flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span>
                         {webRecording && voiceSource === webRecording.engine
-                          ? "This story was recorded in advance, so it plays right away."
+                          ? `This story was recorded in advance with the voice ${recordedVoiceName}, so it plays right away.`
                           : ENGINE_CAPTION[voiceSource](false)}
                       </span>
                       {IS_STATIC_DEMO && voiceSource === "kokoro" && browserKokoroOn && (
@@ -2431,7 +2512,7 @@ export function Player({
                     className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-gray text-sm font-medium text-text-burgundy"
                   >
                     <Headphones size={14} className="text-text-burgundy/60" aria-hidden="true" />
-                    Recorded
+                    Recorded: {recordedVoiceName}
                   </span>
                 )}
                 <div className={showVoicePicker ? "hidden md:block" : "hidden"}>
