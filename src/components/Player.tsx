@@ -134,16 +134,19 @@ function formatRemainingTime(remainingChars: number, rate: number): string {
   if (remainingChars <= 0) return "Done";
   // Natural English narration averages ~15 chars/sec at 1x speed
   const totalSec = Math.max(1, Math.round(remainingChars / (15 * Math.max(0.5, rate))));
-  const hours = Math.floor(totalSec / 3600);
-  const mins = Math.floor((totalSec % 3600) / 60);
-  const secs = totalSec % 60;
-  if (hours > 0) return `~${hours}h ${mins}m left`;
-  if (mins > 0) return `~${mins}m ${secs}s left`;
-  return `~${secs}s left`;
+  // Whole minutes are enough for an estimate and fit the mini player on a phone.
+  if (totalSec < 60) return `${totalSec} s left`;
+  const totalMin = Math.ceil(totalSec / 60);
+  const hours = Math.floor(totalMin / 60);
+  const mins = totalMin % 60;
+  if (hours > 0) return mins > 0 ? `${hours} h ${mins} min left` : `${hours} h left`;
+  return `${totalMin} min left`;
 }
 
 const SPEEDS = [0.8, 1, 1.2, 1.5, 2] as const;
 const MAX_QUEUE_SIZE = 2; // Keep prefetch lean to respect API rate limits
+// Recordings cost nothing to fetch, so buffer further ahead; a locked phone may delay fetching.
+const RECORDING_QUEUE_SIZE = 5;
 const SILENT_WAV_DATA_URI =
   "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
@@ -298,6 +301,8 @@ export function Player({
 
   // On the web build a recorded story plays its recording, which a pronunciation change cannot alter.
   const isRecordedOnWeb = IS_STATIC_DEMO && demoReady && Boolean(getDemoRecording(story.id, story.content));
+  const maxQueueSize = () =>
+    getDemoRecording(storyRef.current.id, storyRef.current.content) ? RECORDING_QUEUE_SIZE : MAX_QUEUE_SIZE;
   const mergedLexicon = useMemo(
     () => (isRecordedOnWeb ? {} : mergeLexicons(globalLexicon, story.lexicon)),
     [globalLexicon, story.lexicon, isRecordedOnWeb],
@@ -741,14 +746,14 @@ export function Player({
         });
     }
 
-    if (shouldPlayRef.current && queueRef.current.length < MAX_QUEUE_SIZE) {
+    if (shouldPlayRef.current && queueRef.current.length < maxQueueSize()) {
       void generateNextChunkRef.current();
     }
   }, [highlightChunk, revokeActiveBlobUrl, stopPlayback, updateReadPosition]);
 
   const generateNextChunk = useCallback(async () => {
     if (!shouldPlayRef.current) return;
-    if (isGeneratingRef.current || queueRef.current.length >= MAX_QUEUE_SIZE) return;
+    if (isGeneratingRef.current || queueRef.current.length >= maxQueueSize()) return;
 
     const currentStory = storyRef.current;
     const activeLoop = loopRangeRef.current;
@@ -939,7 +944,7 @@ export function Player({
           void generateNextChunkRef.current();
         } else if (
           shouldPlayRef.current &&
-          queueRef.current.length < MAX_QUEUE_SIZE &&
+          queueRef.current.length < maxQueueSize() &&
           nextBufferPosRef.current < storyRef.current.content.length
         ) {
           void generateNextChunkRef.current();

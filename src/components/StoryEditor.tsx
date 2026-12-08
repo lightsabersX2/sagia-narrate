@@ -239,6 +239,7 @@ export function StoryEditor({
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [isDirty]);
 
+  const [showTypeControls, setShowTypeControls] = useState(false);
   const highlightMode = readingPrefs.highlightMode;
   const isPronounceMode = readingPrefs.wordClickMode === "pronounce";
   const showLiveReader = Boolean(
@@ -779,7 +780,7 @@ export function StoryEditor({
               aria-haspopup="menu"
               aria-expanded={addMenuOpen}
               title="Start a blank story or import a book/file (.epub, .txt, .md, .html)"
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-primary-container hover:brightness-[0.97] dark:hover:brightness-110 text-xs font-semibold text-on-primary-container transition-all cursor-pointer disabled:opacity-60"
+              className="flex items-center gap-1.5 px-4 sm:px-3.5 min-h-11 sm:min-h-0 py-2 rounded-full bg-primary-container hover:brightness-[0.97] dark:hover:brightness-110 text-sm sm:text-xs font-semibold text-on-primary-container transition-all cursor-pointer disabled:opacity-60"
             >
               {importing ? (
                 <Loader2 size={14} className="animate-spin text-accent-lime" />
@@ -883,8 +884,20 @@ export function StoryEditor({
       )}
 
       {/* Compact Reading Typography Bar */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-y border-text-burgundy/8 py-2 text-xs">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-y border-text-burgundy/8 py-2.5 sm:py-2 text-sm sm:text-xs">
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowTypeControls((v) => !v)}
+            aria-expanded={showTypeControls}
+            aria-label="Text style and size"
+            className={`sm:hidden min-h-11 px-3.5 rounded-lg border border-text-burgundy/8 text-sm font-semibold cursor-pointer ${
+              showTypeControls ? "bg-primary-container text-on-primary-container" : "bg-bg-beige/80 text-text-burgundy"
+            }`}
+          >
+            Aa
+          </button>
+          <div className={`${showTypeControls ? "flex" : "hidden"} sm:flex basis-full sm:basis-auto order-last sm:order-none flex-wrap items-center gap-2`}>
           <div
             className="flex items-center gap-0.5 bg-bg-beige/80 p-0.5 rounded-lg border border-text-burgundy/8"
             role="group"
@@ -903,7 +916,7 @@ export function StoryEditor({
                 onClick={() => onChangePrefs({ font: opt.id })}
                 aria-pressed={readingPrefs.font === opt.id}
                 title={`Use ${opt.label} font for reading`}
-                className={`px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                className={`min-h-11 sm:min-h-0 px-3.5 sm:px-2 sm:py-0.5 rounded-md text-sm sm:text-[11px] font-medium transition-colors cursor-pointer ${
                   readingPrefs.font === opt.id
                     ? "bg-white text-text-burgundy shadow-xs"
                     : "text-text-burgundy/60 hover:text-text-burgundy"
@@ -927,11 +940,11 @@ export function StoryEditor({
               disabled={readingPrefs.fontSize <= 14}
               aria-label="Decrease text size"
               title="Decrease text size"
-              className="px-1.5 py-0.5 text-[11px] font-semibold text-text-burgundy/75 hover:text-text-burgundy disabled:opacity-30 cursor-pointer"
+              className="min-h-11 sm:min-h-0 min-w-11 sm:min-w-0 px-1.5 sm:py-0.5 text-sm sm:text-[11px] font-semibold text-text-burgundy/75 hover:text-text-burgundy disabled:opacity-30 cursor-pointer"
             >
               A−
             </button>
-            <span className="font-mono text-[10px] text-text-burgundy/60 w-7 text-center">
+            <span className="font-mono text-xs sm:text-[10px] text-text-burgundy/60 w-9 sm:w-7 text-center">
               {readingPrefs.fontSize}px
             </span>
             <button
@@ -942,21 +955,22 @@ export function StoryEditor({
               disabled={readingPrefs.fontSize >= 26}
               aria-label="Increase text size"
               title="Increase text size"
-              className="px-1.5 py-0.5 text-[11px] font-semibold text-text-burgundy/75 hover:text-text-burgundy disabled:opacity-30 cursor-pointer"
+              className="min-h-11 sm:min-h-0 min-w-11 sm:min-w-0 px-1.5 sm:py-0.5 text-sm sm:text-[11px] font-semibold text-text-burgundy/75 hover:text-text-burgundy disabled:opacity-30 cursor-pointer"
             >
               A+
             </button>
           </div>
+          </div>
           <label
-            className="inline-flex items-center gap-1 bg-bg-beige/80 hover:bg-white px-2 py-0.5 rounded-lg border border-text-burgundy/8 text-[11px] font-medium text-text-burgundy/75 transition-colors cursor-pointer"
+            className="min-h-11 sm:min-h-0 inline-flex items-center gap-1.5 sm:gap-1 bg-bg-beige/80 hover:bg-white px-3 sm:px-2 sm:py-0.5 rounded-lg border border-text-burgundy/8 text-sm sm:text-[11px] font-medium text-text-burgundy/75 transition-colors cursor-pointer"
             title="Tag this story's language for bookshelf filtering"
           >
-            <Globe size={11} className="text-accent-lime shrink-0" aria-hidden="true" />
+            <Globe size={14} className="text-accent-lime shrink-0 sm:w-[11px] sm:h-[11px]" aria-hidden="true" />
             <select
               aria-label="Story language"
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
-              className="bg-transparent outline-none text-[11px] font-medium text-text-burgundy cursor-pointer"
+              className="bg-transparent outline-none text-sm sm:text-[11px] font-medium text-text-burgundy cursor-pointer"
             >
               <option value="">Language</option>
               {STORY_LANGUAGES.map((lang) => (
@@ -968,7 +982,7 @@ export function StoryEditor({
           </label>
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] text-text-burgundy/55">
+        <div className="flex flex-wrap items-center gap-2 text-sm sm:text-[11px] text-text-burgundy/55">
           {readingPrefs.wordClickMode === "pronounce" && showLiveReader && (
             <button
               type="button"
@@ -997,10 +1011,10 @@ export function StoryEditor({
               type="button"
               onClick={onOpenGlossary}
               title="Open this book's saved words & flashcard quiz (right-click any word to add)"
-              className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-white text-text-burgundy/85 hover:text-text-burgundy font-medium border border-text-burgundy/10 hover:bg-bg-beige cursor-pointer"
+              className="flex items-center gap-1.5 sm:gap-1 min-h-11 sm:min-h-0 px-3.5 sm:px-2 sm:py-0.5 rounded-full bg-white text-text-burgundy/85 hover:text-text-burgundy font-medium border border-text-burgundy/10 hover:bg-bg-beige cursor-pointer"
             >
               <GraduationCap size={12} className="text-accent-lime" aria-hidden="true" />
-              <span className="hidden sm:inline">Glossary</span>
+              <span>Glossary</span>
               {glossaryCount > 0 && (
                 <span className="font-mono text-[10px] text-accent-lime font-semibold tabular-nums">
                   {glossaryCount}
@@ -1015,10 +1029,10 @@ export function StoryEditor({
                   type="button"
                   onClick={handleScrollToActive}
                   title="Scroll back to the currently spoken line"
-                  className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-white text-text-burgundy/80 hover:text-text-burgundy font-medium border border-text-burgundy/10 hover:bg-bg-beige cursor-pointer"
+                  className="flex items-center gap-1.5 sm:gap-1 min-h-11 sm:min-h-0 px-3.5 sm:px-2 sm:py-0.5 rounded-full bg-white text-text-burgundy/80 hover:text-text-burgundy font-medium border border-text-burgundy/10 hover:bg-bg-beige cursor-pointer"
                 >
                   <LocateFixed size={11} aria-hidden="true" />
-                  <span className="hidden sm:inline">Locate</span>
+                  <span>Locate</span>
                 </button>
               )}
               <button
@@ -1029,7 +1043,7 @@ export function StoryEditor({
                   if (highlightMode !== "off" && highlight) onExitFollowAlong();
                 }}
                 title="Switch back to editable text"
-                className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-white text-text-burgundy font-medium border border-text-burgundy/10 hover:bg-bg-beige cursor-pointer"
+                className="flex items-center gap-1.5 sm:gap-1 min-h-11 sm:min-h-0 px-3.5 sm:px-2 sm:py-0.5 rounded-full bg-white text-text-burgundy font-medium border border-text-burgundy/10 hover:bg-bg-beige cursor-pointer"
               >
                 <Pencil size={11} aria-hidden="true" />
                 <span>Edit</span>

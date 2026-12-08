@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Moon, Sun, Keyboard, Palette, Check, X, PanelRight, BookOpen } from "lucide-react";
+import { Moon, Sun, Keyboard, Palette, Check, X, PanelRight, BookOpen, Menu } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { UsageMeter } from "./UsageMeter";
 import { ThemeMode, ThemePresetId } from "../types";
 import { PUBLIC_THEME_IDS, getThemePreset } from "../data/themes";
+
+const LIBRARY_HINT_KEY = "sagia_voice_library_hint";
 
 interface Props {
   totalTokens: number;
@@ -44,6 +46,25 @@ export function Header({
 }: Props) {
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showPaletteMenu, setShowPaletteMenu] = useState(false);
+  const [showLibraryHint, setShowLibraryHint] = useState(() => {
+    try {
+      return (
+        typeof window !== "undefined" &&
+        window.matchMedia("(max-width: 1023px)").matches &&
+        localStorage.getItem(LIBRARY_HINT_KEY) !== "seen"
+      );
+    } catch {
+      return false;
+    }
+  });
+  const dismissLibraryHint = () => {
+    setShowLibraryHint(false);
+    try {
+      localStorage.setItem(LIBRARY_HINT_KEY, "seen");
+    } catch {
+      // The hint then shows again next visit.
+    }
+  };
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const paletteRef = useRef<HTMLDivElement | null>(null);
 
@@ -109,7 +130,7 @@ export function Header({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="relative flex items-center gap-1.5 sm:gap-2 shrink-0">
           <UsageMeter tokens={totalTokens} />
 
           {showLibraryToggle && (
@@ -139,22 +160,45 @@ export function Header({
               <motion.button
                 whileTap={{ scale: 0.94 }}
                 type="button"
-                onClick={onToggleLibraryMobile}
+                onClick={() => {
+                  dismissLibraryHint();
+                  onToggleLibraryMobile?.();
+                }}
                 aria-expanded={mobileLibraryOpen}
                 aria-label="Open story library"
                 title="Open library"
-                className={`lg:hidden h-9 px-2.5 sm:px-3 rounded-full inline-flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  mobileLibraryOpen
-                    ? "bg-primary-container text-on-primary-container"
-                    : "bg-surface-gray hover:bg-primary-container text-text-burgundy"
-                }`}
+                className="lg:hidden h-11 px-3.5 rounded-full inline-flex items-center gap-2 text-sm font-semibold transition-colors cursor-pointer bg-primary-container text-on-primary-container"
               >
-                <BookOpen size={15} aria-hidden="true" />
-                <span className="hidden sm:inline">Library</span>
+                <BookOpen size={16} aria-hidden="true" />
+                <span>Library</span>
                 <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded-full bg-card-bg/80 text-text-burgundy leading-none">
                   {storyCount}
                 </span>
               </motion.button>
+              <AnimatePresence>
+                {showLibraryHint && !mobileLibraryOpen && !showPaletteMenu && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1], delay: 0.6 }}
+                    role="status"
+                    className="lg:hidden absolute right-0 top-full mt-3 w-[min(18rem,calc(100vw-1.5rem))] bg-text-burgundy text-bg-beige rounded-[20px] shadow-xl p-4 z-50 flex flex-col gap-2"
+                  >
+                    <span aria-hidden="true" className="absolute -top-1.5 right-24 w-3 h-3 rotate-45 bg-text-burgundy" />
+                    <p className="text-sm leading-snug">
+                      Your stories are in the Library. Tap it to choose a story or add your own.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={dismissLibraryHint}
+                      className="self-end min-h-11 px-4 rounded-full bg-bg-beige text-text-burgundy text-sm font-semibold cursor-pointer"
+                    >
+                      Got It
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </>
           )}
 
@@ -171,13 +215,31 @@ export function Header({
               aria-expanded={showPaletteMenu}
               aria-label="Choose color theme"
               title="Color theme"
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+              className={`hidden sm:flex w-9 h-9 rounded-full items-center justify-center transition-colors cursor-pointer ${
                 showPaletteMenu
                   ? "bg-primary-container text-on-primary-container"
                   : "bg-surface-gray hover:bg-primary-container text-text-burgundy"
               }`}
             >
               <Palette size={16} aria-hidden="true" />
+            </motion.button>
+            <motion.button
+              whileTap={{ scale: 0.93 }}
+              type="button"
+              onClick={() => {
+                setShowShortcuts(false);
+                setShowPaletteMenu((prev) => !prev);
+              }}
+              aria-haspopup="menu"
+              aria-expanded={showPaletteMenu}
+              aria-label="Menu"
+              className={`sm:hidden w-11 h-11 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                showPaletteMenu
+                  ? "bg-primary-container text-on-primary-container"
+                  : "bg-surface-gray text-text-burgundy"
+              }`}
+            >
+              <Menu size={18} aria-hidden="true" />
             </motion.button>
 
             <AnimatePresence>
@@ -191,6 +253,21 @@ export function Header({
                   aria-label="Color theme"
                   className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] bg-card-bg rounded-[24px] shadow-xl p-2 z-50 flex flex-col gap-0.5"
                 >
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={theme === "dark"}
+                    onClick={() => {
+                      onToggleTheme();
+                      setShowPaletteMenu(false);
+                    }}
+                    className="sm:hidden w-full flex items-center justify-between gap-2.5 px-2.5 min-h-11 rounded-[16px] text-sm font-medium text-text-burgundy hover:bg-surface-gray cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      {theme === "dark" ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+                      {theme === "dark" ? "Light Mode" : "Dark Mode"}
+                    </span>
+                  </button>
                   <div className="px-2.5 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-text-burgundy/50">
                     Appearance
                   </div>
@@ -306,7 +383,7 @@ export function Header({
             onClick={onToggleTheme}
             aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            className="w-9 h-9 rounded-full bg-surface-gray hover:bg-primary-container flex items-center justify-center text-text-burgundy transition-colors cursor-pointer"
+            className="hidden sm:flex w-9 h-9 rounded-full bg-surface-gray hover:bg-primary-container items-center justify-center text-text-burgundy transition-colors cursor-pointer"
           >
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </motion.button>

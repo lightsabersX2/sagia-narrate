@@ -31,7 +31,11 @@ export function loadDemoManifest(): Promise<DemoManifest | null> {
         manifest = data && data.version === 1 ? data : null;
         return manifest;
       })
-      .catch(() => null);
+      .catch(() => {
+        // Try again on the next call instead of remembering a failed request.
+        manifestPromise = null;
+        return null;
+      });
   }
   return manifestPromise;
 }
@@ -92,15 +96,37 @@ function encodeWav(samples: Float32Array, sampleRate: number): Blob {
 }
 
 /**
+ * A phone that locks its screen can drop a request or two; try again before giving up, so playback
+ * does not stop on a brief network gap.
+ */
+async function fetchWithRetry(url: string, signal?: AbortSignal): Promise<ArrayBuffer | null> {
+  const delays = [0, 800, 2500, 6000];
+  let lastError: unknown = null;
+  for (const delay of delays) {
+    if (delay) await new Promise((r) => setTimeout(r, delay));
+    if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    try {
+      const res = await fetch(url, { signal });
+      if (res.ok) return await res.arrayBuffer();
+      if (res.status < 500) return null;
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") throw err;
+      lastError = err;
+    }
+  }
+  if (lastError) throw new Error("The recording could not be loaded. Check the connection and press Play again.");
+  return null;
+}
+
+/**
  * Fetches a pre-rendered clip and returns it as 16-bit PCM WAV, the format the player,
  * the quality checks and the WAV export expect.
  */
 export async function fetchDemoAudio(cacheKey: string, signal?: AbortSignal): Promise<Blob | null> {
   const file = manifest?.files[cacheKey];
   if (!file) return null;
-  const res = await fetch(`${DEMO_BASE}${file}`, { signal });
-  if (!res.ok) return null;
-  const encoded = await res.arrayBuffer();
+  const encoded = await fetchWithRetry(`${DEMO_BASE}${file}`, signal);
+  if (!encoded) return null;
   const ctx = new OfflineAudioContext(1, 1, DEMO_SAMPLE_RATE);
   const decoded = await ctx.decodeAudioData(encoded);
   return encodeWav(decoded.getChannelData(0), decoded.sampleRate);

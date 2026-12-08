@@ -122,7 +122,7 @@ export function SpeedSliderPopover({ value, onChange, onCommit }: Props) {
         aria-expanded={open}
         aria-label={`Playback speed ${formatSpeed(value)}. Open speed slider`}
         title="Adjust narration speed ([ / ])"
-        className={`h-8 min-w-[46px] px-2.5 rounded-full text-[11px] font-mono tabular-nums font-semibold transition-colors cursor-pointer ${
+        className={`h-11 sm:h-8 min-w-[46px] px-2.5 rounded-full text-sm sm:text-[11px] font-mono tabular-nums font-semibold transition-colors cursor-pointer ${
           open
             ? "bg-accent-lime shadow-xs"
             : "bg-surface-gray hover:bg-surface-gray/80 text-text-burgundy"
