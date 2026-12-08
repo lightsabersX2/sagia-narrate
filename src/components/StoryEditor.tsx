@@ -238,6 +238,22 @@ export function StoryEditor({
   }, [isDirty]);
 
   const [showTypeControls, setShowTypeControls] = useState(false);
+  const typeControlsRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!showTypeControls) return;
+    const onDown = (e: PointerEvent) => {
+      if (!typeControlsRef.current?.contains(e.target as Node)) setShowTypeControls(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowTypeControls(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [showTypeControls]);
   const [editing, setEditing] = useState(false);
   useEffect(() => setEditing(false), [story?.id]);
   const highlightMode = readingPrefs.highlightMode;
@@ -723,7 +739,7 @@ export function StoryEditor({
       />
 
       {/* Title, Author & Unified Add Story Menu */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 relative z-20">
+      <div className="flex flex-row items-start justify-between gap-3 relative z-20">
         <div className="flex-1 min-w-0 flex flex-col gap-1">
           <input
             type="text"
@@ -801,17 +817,18 @@ export function StoryEditor({
               aria-haspopup="menu"
               aria-expanded={addMenuOpen}
               title="Start a blank story or import a book/file (.epub, .txt, .md, .html)"
-              className="flex items-center gap-1.5 px-4 sm:px-3.5 min-h-11 sm:min-h-0 py-2 rounded-full bg-primary-container hover:brightness-[0.97] dark:hover:brightness-110 text-sm sm:text-xs font-semibold text-on-primary-container transition-all cursor-pointer disabled:opacity-60"
+              aria-label="Add story"
+              className="flex items-center justify-center gap-1.5 min-w-11 min-h-11 px-0 sm:min-w-0 sm:min-h-0 sm:px-3.5 sm:py-2 rounded-full bg-primary-container hover:brightness-[0.97] dark:hover:brightness-110 text-sm sm:text-xs font-semibold text-on-primary-container transition-all cursor-pointer disabled:opacity-60"
             >
               {importing ? (
                 <Loader2 size={14} className="animate-spin text-accent-lime" />
               ) : (
-                <Plus size={14} aria-hidden="true" />
+                <Plus size={20} className="sm:w-3.5 sm:h-3.5" aria-hidden="true" />
               )}
-              <span>{importing ? "Importing…" : "Add story"}</span>
+              <span className="hidden sm:inline">{importing ? "Importing…" : "Add story"}</span>
               <ChevronDown
                 size={13}
-                className={`opacity-65 transition-transform ${addMenuOpen ? "rotate-180" : ""}`}
+                className={`hidden sm:inline opacity-65 transition-transform ${addMenuOpen ? "rotate-180" : ""}`}
                 aria-hidden="true"
               />
             </button>
@@ -825,7 +842,7 @@ export function StoryEditor({
               transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
               role="menu"
               aria-label="Add story options"
-              className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-[min(15rem,calc(100vw-3rem))] bg-white rounded-2xl shadow-xl border border-text-burgundy/10 p-1.5 z-50"
+              className="absolute right-0 mt-2 w-[min(15rem,calc(100vw-3rem))] bg-white rounded-2xl shadow-xl border border-text-burgundy/10 p-1.5 z-50"
             >
               <button
                 type="button"
@@ -905,8 +922,8 @@ export function StoryEditor({
       )}
 
       {/* Compact Reading Typography Bar */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-y border-text-burgundy/8 py-2.5 sm:py-2 text-sm sm:text-xs">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className={`relative ${showTypeControls ? "z-30" : "z-10"} flex flex-wrap items-center justify-between gap-2 border-y border-text-burgundy/8 py-2.5 sm:py-2 text-sm sm:text-xs`}>
+        <div ref={typeControlsRef} className="relative flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setShowTypeControls((v) => !v)}
@@ -918,7 +935,11 @@ export function StoryEditor({
           >
             Aa
           </button>
-          <div className={`${showTypeControls ? "flex" : "hidden"} sm:flex basis-full sm:basis-auto order-last sm:order-none flex-wrap items-center gap-2`}>
+          <div
+            role={showTypeControls ? "dialog" : undefined}
+            aria-label="Text style and size"
+            className={`${showTypeControls ? "flex" : "hidden"} absolute left-0 top-full mt-2 z-40 w-max max-w-[calc(100vw-3rem)] flex-col items-start gap-3 p-3 rounded-2xl bg-card-bg shadow-xl border border-text-burgundy/10 sm:static sm:flex sm:flex-row sm:items-center sm:gap-2 sm:p-0 sm:mt-0 sm:w-auto sm:max-w-none sm:rounded-none sm:bg-transparent sm:shadow-none sm:border-0`}
+          >
           <div
             className="flex items-center gap-0.5 bg-bg-beige/80 p-0.5 rounded-lg border border-text-burgundy/8"
             role="group"
