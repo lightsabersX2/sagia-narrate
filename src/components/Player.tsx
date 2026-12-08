@@ -1813,7 +1813,9 @@ export function Player({
     voiceSource === "gemini"
       ? geminiGroups
       : voiceSource === "kokoro"
-        ? kokoroGroups
+        ? IS_STATIC_DEMO
+          ? kokoroGroups.filter((g) => g.voices.some((v) => /^[ab][fm]_/.test(v.id)))
+          : kokoroGroups
         : deviceGroups;
 
   const activeVoiceId =

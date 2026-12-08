@@ -38,6 +38,8 @@ export function VoicePicker({
 }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [gender, setGender] = useState<"all" | "female" | "male">("all");
+  const [language, setLanguage] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -56,14 +58,25 @@ export function VoicePicker({
     [groups],
   );
 
+  // Group labels read like "English (US) · Female"; the parts become filter chips.
+  const languages = useMemo(
+    () => [...new Set(groups.map((g) => g.label.split(" · ")[0]))],
+    [groups],
+  );
+  const hasGender = useMemo(() => groups.some((g) => /· (Female|Male)$/.test(g.label)), [groups]);
+
   const filteredGroups = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const matchesChips = (v: VoiceItem) =>
+      (!language || v.group.split(" · ")[0] === language) &&
+      (gender === "all" || v.group.toLowerCase().endsWith(`· ${gender}`));
     const matchesQuery = (v: VoiceItem) =>
-      !q ||
+      matchesChips(v) &&
+      (!q ||
       v.name.toLowerCase().includes(q) ||
       v.group.toLowerCase().includes(q) ||
       (v.subtitle?.toLowerCase().includes(q) ?? false) ||
-      (v.badge?.toLowerCase().includes(q) ?? false);
+      (v.badge?.toLowerCase().includes(q) ?? false));
 
     const favVoices: VoiceItem[] = [];
     if (favoriteSet.size > 0) {
@@ -89,7 +102,7 @@ export function VoicePicker({
       return [{ label: "Favorites", voices: favVoices }, ...base];
     }
     return base;
-  }, [groups, query, favoriteSet]);
+  }, [groups, query, favoriteSet, gender, language]);
 
   useEffect(() => {
     if (!open) return;
@@ -170,8 +183,8 @@ export function VoicePicker({
         <div
           role="dialog"
           aria-label="Choose narrator voice"
-          className={`absolute right-0 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-text-burgundy/12 z-50 overflow-hidden ${
-            dropDirection === "up" ? "bottom-full mb-2.5 animate-slideUp" : "mt-2 animate-fadeIn"
+          className={`fixed inset-x-3 bottom-24 sm:inset-x-auto sm:bottom-auto sm:absolute sm:right-0 sm:w-80 bg-white rounded-2xl shadow-2xl border border-text-burgundy/12 z-50 overflow-hidden ${
+            dropDirection === "up" ? "sm:bottom-full sm:mb-2.5 animate-slideUp" : "sm:mt-2 animate-fadeIn"
           }`}
         >
           {showSearch && (
@@ -198,6 +211,38 @@ export function VoicePicker({
                   </button>
                 )}
               </div>
+              {(hasGender || languages.length > 1) && (
+                <div className="mt-2 flex gap-1.5 overflow-x-auto [scrollbar-width:none]" role="group" aria-label="Filter voices">
+                  {hasGender &&
+                    (["all", "female", "male"] as const).map((g) => (
+                      <button
+                        key={g}
+                        type="button"
+                        aria-pressed={gender === g}
+                        onClick={() => setGender(g)}
+                        className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium cursor-pointer ${
+                          gender === g ? "bg-text-burgundy text-bg-beige" : "bg-white text-text-burgundy/75 border border-text-burgundy/10"
+                        }`}
+                      >
+                        {g === "all" ? "All" : g === "female" ? "Female" : "Male"}
+                      </button>
+                    ))}
+                  {languages.length > 1 &&
+                    languages.map((l) => (
+                      <button
+                        key={l}
+                        type="button"
+                        aria-pressed={language === l}
+                        onClick={() => setLanguage((cur) => (cur === l ? null : l))}
+                        className={`shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium cursor-pointer ${
+                          language === l ? "bg-text-burgundy text-bg-beige" : "bg-white text-text-burgundy/75 border border-text-burgundy/10"
+                        }`}
+                      >
+                        {l}
+                      </button>
+                    ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -208,7 +253,7 @@ export function VoicePicker({
           >
             {filteredGroups.length === 0 ? (
               <div className="px-4 py-6 text-center text-xs text-text-burgundy/50">
-                No voices match &ldquo;{query}&rdquo;
+                {query ? <>No voices match &ldquo;{query}&rdquo;</> : "No voices match these filters"}
               </div>
             ) : (
               filteredGroups.map((group) => {
