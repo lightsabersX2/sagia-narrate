@@ -112,9 +112,19 @@ export function signalsFor(path, text = '') {
   return out;
 }
 
+// Agent instructions, handoffs and memory hold internal notes; they stay private unless the manifest lists them
+// in publicAgentNotes (Adam, 2026-12-08: AGENT_HANDOFF.md reached the public sagia-narrate repo).
+const AGENT_NOTE = /^(?:agents?|claude|gemini|codex|memory|[\w.-]*handoff[\w.-]*)\.md$/i;
+export function isAgentNote(path) {
+  return AGENT_NOTE.test(path.split('/').pop()) || /(^|\/)\.(?:claude|cursor|codex)\//.test(path);
+}
+
 // Files that must never be public, whatever they contain.
-export function forbiddenPathProblem(path) {
+export function forbiddenPathProblem(path, publicAgentNotes = []) {
   const base = path.split('/').pop();
+  if (isAgentNote(path) && !publicAgentNotes.some(glob => globToRegExp(glob).test(path))) {
+    return `${path}: an agent note (instructions, handoff or memory) must not be public; list it in publicAgentNotes in ${MANIFEST} only if it was written for the public`;
+  }
   if (/^\.env(\.[A-Za-z0-9_-]+)?$/.test(base) && !/(example|sample|template)$/i.test(base)) return `${path}: an environment file must not be public`;
   if (/^(id_rsa|id_ed25519|id_ecdsa)$/.test(base) || /\.(pem|p12|pfx|key)$/i.test(base)) return `${path}: a private key file must not be public`;
   return null;
@@ -134,7 +144,7 @@ function ci(root) {
   const problems = [...validateManifest(manifest), ...licenceProblems({ manifest, readFile: read, files }), ...coverageProblems(files, manifest.origins)];
   const signals = [];
   for (const file of files) {
-    const forbidden = forbiddenPathProblem(file);
+    const forbidden = forbiddenPathProblem(file, manifest.publicAgentNotes);
     if (forbidden) problems.push(forbidden);
     let text = '';
     try { text = read(file); } catch { continue; }
