@@ -1975,7 +1975,7 @@ export function Player({
                     onClick={() => setDockExpanded(false)}
                     aria-label="Collapse player controls"
                     title="Collapse player panel"
-                    className="p-1.5 rounded-full text-text-burgundy/60 hover:text-text-burgundy hover:bg-surface-gray transition-colors cursor-pointer"
+                    className="hidden sm:inline-flex p-1.5 rounded-full text-text-burgundy/60 hover:text-text-burgundy hover:bg-surface-gray transition-colors cursor-pointer"
                   >
                     <ChevronUp size={16} className="rotate-180" />
                   </button>
@@ -2309,7 +2309,7 @@ export function Player({
               </button>
 
               {/* Center: Material 3 Expressive Transport Controls */}
-              <div className="flex items-center justify-center gap-1 sm:gap-2.5">
+              <div className="sagia-transport flex items-center justify-center gap-1 sm:gap-2.5">
                 {isBuffering && (
                   <button
                     type="button"

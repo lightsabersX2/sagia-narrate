@@ -140,7 +140,7 @@ export function SpeedSliderPopover({ value, onChange, onCommit }: Props) {
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             role="dialog"
             aria-label="Narration speed slider"
-            className="absolute right-0 bottom-full mb-3 w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] bg-white rounded-[28px] shadow-2xl border border-text-burgundy/12 p-4 sm:p-5 z-50"
+            className="fixed left-3 right-3 bottom-28 sm:absolute sm:left-auto sm:right-0 sm:bottom-full sm:mb-3 sm:w-80 max-w-[calc(100vw-1.5rem)] bg-white rounded-[28px] shadow-2xl border border-text-burgundy/12 p-4 sm:p-5 z-50"
           >
             {/* Header row */}
             <div className="flex items-center justify-between mb-3">

@@ -825,7 +825,7 @@ export function StoryEditor({
               transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
               role="menu"
               aria-label="Add story options"
-              className="absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-text-burgundy/10 p-1.5 z-50"
+              className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-[min(15rem,calc(100vw-3rem))] bg-white rounded-2xl shadow-xl border border-text-burgundy/10 p-1.5 z-50"
             >
               <button
                 type="button"
@@ -1031,11 +1031,12 @@ export function StoryEditor({
             <button
               type="button"
               onClick={onOpenGlossary}
+              aria-label="Glossary"
               title="Open this book's saved words & flashcard quiz (right-click any word to add)"
-              className="flex items-center gap-1.5 sm:gap-1 min-h-11 sm:min-h-0 px-3.5 sm:px-2 sm:py-0.5 rounded-full bg-white text-text-burgundy/85 hover:text-text-burgundy font-medium border border-text-burgundy/10 hover:bg-bg-beige cursor-pointer"
+              className="flex items-center justify-center gap-1.5 sm:gap-1 min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 px-2.5 sm:px-2 sm:py-0.5 rounded-full bg-white text-text-burgundy/85 hover:text-text-burgundy font-medium border border-text-burgundy/10 hover:bg-bg-beige cursor-pointer"
             >
-              <GraduationCap size={12} className="text-accent-lime" aria-hidden="true" />
-              <span>Glossary</span>
+              <GraduationCap size={18} className="text-accent-lime sm:w-3 sm:h-3" aria-hidden="true" />
+              <span className="hidden sm:inline">Glossary</span>
               {glossaryCount > 0 && (
                 <span className="font-mono text-[10px] text-accent-lime font-semibold tabular-nums">
                   {glossaryCount}
@@ -1050,7 +1051,7 @@ export function StoryEditor({
                   type="button"
                   onClick={handleScrollToActive}
                   title="Scroll back to the currently spoken line"
-                  className="flex items-center gap-1.5 sm:gap-1 min-h-11 sm:min-h-0 px-3.5 sm:px-2 sm:py-0.5 rounded-full bg-white text-text-burgundy/80 hover:text-text-burgundy font-medium border border-text-burgundy/10 hover:bg-bg-beige cursor-pointer"
+                  className="hidden sm:flex items-center gap-1.5 sm:gap-1 min-h-11 sm:min-h-0 px-3.5 sm:px-2 sm:py-0.5 rounded-full bg-white text-text-burgundy/80 hover:text-text-burgundy font-medium border border-text-burgundy/10 hover:bg-bg-beige cursor-pointer"
                 >
                   <LocateFixed size={11} aria-hidden="true" />
                   <span>Locate</span>
@@ -1064,14 +1065,15 @@ export function StoryEditor({
                   setEditing(true);
                 }}
                 title="Switch back to editable text"
-                className="flex items-center gap-1.5 sm:gap-1 min-h-11 sm:min-h-0 px-3.5 sm:px-2 sm:py-0.5 rounded-full bg-white text-text-burgundy font-medium border border-text-burgundy/10 hover:bg-bg-beige cursor-pointer"
+                aria-label="Edit"
+                className="flex items-center justify-center gap-1.5 sm:gap-1 min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 px-2.5 sm:px-2 sm:py-0.5 rounded-full bg-white text-text-burgundy font-medium border border-text-burgundy/10 hover:bg-bg-beige cursor-pointer"
               >
-                <Pencil size={11} aria-hidden="true" />
-                <span>Edit</span>
+                <Pencil size={18} className="sm:w-[11px] sm:h-[11px]" aria-hidden="true" />
+                <span className="hidden sm:inline">Edit</span>
               </button>
             </>
           )}
-          <span className="font-sans tabular-nums" title="Approximate word count">
+          <span className="hidden sm:inline font-sans tabular-nums" title="Approximate word count">
             {wordCount.toLocaleString()} {wordCount === 1 ? "word" : "words"}
           </span>
         </div>

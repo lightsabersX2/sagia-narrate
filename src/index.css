@@ -341,3 +341,19 @@ html.dark .sagia-floating-dock {
   transform-origin: bottom;
   animation: eqBounce 0.9s ease-in-out infinite;
 }
+
+/* Touch screens: every control is at least 44 px tall and its text at least 13 px, whatever its desktop size
+   (Apple HIG and Material 3 touch targets). The transport row of the mini player keeps its own sizes, which are
+   tuned so the row fits a 360 px phone, and switches keep their track shape. */
+@media (pointer: coarse) and (max-width: 639px) {
+  :where(button, select, [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="option"]):not([role="switch"]) {
+    min-height: 44px;
+  }
+  :where(.sagia-transport) :where(button) {
+    min-height: 0;
+  }
+  :where(button, [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="option"]):is(.text-\[9px\], .text-\[10px\], .text-\[11px\], .text-xs),
+  :where(button, [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="option"]) :is(.text-\[9px\], .text-\[10px\], .text-\[11px\], .text-xs) {
+    font-size: 13px;
+  }
+}

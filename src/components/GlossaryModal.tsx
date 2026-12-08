@@ -309,8 +309,8 @@ export function GlossaryModal({
             className="w-full max-w-2xl h-[min(640px,86vh)] bg-card-bg rounded-[32px] shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Header */}
-            <div className="px-6 py-4 border-b border-text-burgundy/10 flex items-center justify-between gap-3">
-              <div className="min-w-0">
+            <div className="px-5 sm:px-6 py-4 border-b border-text-burgundy/10 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+              <div className="min-w-0 flex-1">
                 <h2 className="text-xl font-semibold text-text-burgundy flex items-center gap-2">
                   <GraduationCap size={20} className="text-accent-lime shrink-0" />
                   <span className="truncate">Glossary &amp; Study</span>
@@ -320,9 +320,9 @@ export function GlossaryModal({
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="contents sm:flex sm:items-center sm:gap-2 sm:shrink-0">
                 <div
-                  className="flex items-center gap-0.5 bg-surface-gray p-0.5 rounded-full border border-text-burgundy/8"
+                  className="order-last sm:order-none w-full sm:w-auto flex items-center gap-0.5 bg-surface-gray p-0.5 rounded-full border border-text-burgundy/8"
                   role="tablist"
                 >
                   <button
@@ -330,7 +330,7 @@ export function GlossaryModal({
                     role="tab"
                     aria-selected={tab === "list"}
                     onClick={() => setTab("list")}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                    className={`flex-1 sm:flex-none justify-center flex items-center gap-1.5 px-3 min-h-11 sm:min-h-0 sm:py-1.5 rounded-full text-sm sm:text-xs font-semibold transition-all cursor-pointer ${
                       tab === "list"
                         ? "bg-white text-text-burgundy shadow-xs"
                         : "text-text-burgundy/60 hover:text-text-burgundy"
@@ -345,7 +345,7 @@ export function GlossaryModal({
                     aria-selected={tab === "test"}
                     onClick={() => startTestSession(false)}
                     disabled={entries.length === 0}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all disabled:opacity-40 cursor-pointer ${
+                    className={`flex-1 sm:flex-none justify-center flex items-center gap-1.5 px-3 min-h-11 sm:min-h-0 sm:py-1.5 rounded-full text-sm sm:text-xs font-semibold transition-all disabled:opacity-40 cursor-pointer ${
                       tab === "test"
                         ? "bg-accent-lime shadow-xs"
                         : "text-text-burgundy/60 hover:text-text-burgundy"
@@ -360,7 +360,7 @@ export function GlossaryModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Close glossary"
-                  className="p-2 rounded-full text-text-burgundy/55 hover:text-text-burgundy hover:bg-surface-gray transition-colors cursor-pointer"
+                  className="w-11 h-11 sm:w-auto sm:h-auto sm:p-2 flex items-center justify-center rounded-full text-text-burgundy/55 hover:text-text-burgundy hover:bg-surface-gray transition-colors cursor-pointer"
                 >
                   <X size={16} />
                 </button>
@@ -368,7 +368,7 @@ export function GlossaryModal({
             </div>
 
             {/* Spaced Repetition Toggle & Transparent Interval Ladder */}
-            <div className="px-6 py-2.5 bg-surface-gray/70 border-b border-text-burgundy/8 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div className="px-5 sm:px-6 py-3 sm:py-2.5 bg-surface-gray/70 border-b border-text-burgundy/8 flex flex-wrap items-center justify-between gap-2.5 text-sm sm:text-[11px]">
               <label className="flex items-center gap-2.5 cursor-pointer select-none">
                 <button
                   type="button"
@@ -390,17 +390,17 @@ export function GlossaryModal({
 
               {spacedRepetition ? (
                 <div
-                  className="flex flex-wrap items-center gap-1 text-[10px] text-text-burgundy/65"
+                  className="flex flex-wrap items-center gap-1.5 sm:gap-1 text-xs sm:text-[10px] text-text-burgundy/65"
                   title="Review intervals used when Spaced Repetition is enabled"
                 >
                   <Clock size={11} className="text-accent-lime mr-0.5" aria-hidden="true" />
-                  <span className="mr-0.5">Intervals:</span>
+                  <span className="mr-0.5 hidden sm:inline">Intervals:</span>
                   {SRS_INTERVALS.map((step, i) => (
                     <React.Fragment key={step.step}>
                       <span className="px-1.5 py-0.5 rounded bg-white border border-text-burgundy/10 font-mono text-text-burgundy font-medium">
                         {step.shortLabel}
                       </span>
-                      {i < SRS_INTERVALS.length - 1 && <span className="opacity-40">→</span>}
+                      {i < SRS_INTERVALS.length - 1 && <span className="hidden sm:inline opacity-40">→</span>}
                     </React.Fragment>
                   ))}
                 </div>
@@ -424,7 +424,7 @@ export function GlossaryModal({
                   className="flex flex-col gap-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-1 flex-wrap">
+                    <div className="flex items-center gap-1 flex-nowrap sm:flex-wrap overflow-x-auto max-w-full -mx-1 px-1 [scrollbar-width:none]">
                       {(
                         [
                           { id: "learning", label: `Learning (${learningCount})` },
@@ -439,7 +439,7 @@ export function GlossaryModal({
                           key={f.id}
                           type="button"
                           onClick={() => setFilter(f.id)}
-                          className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                          className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                             filter === f.id
                               ? "bg-text-burgundy text-bg-beige"
                               : "bg-surface-gray text-text-burgundy/70 hover:text-text-burgundy"
@@ -541,7 +541,7 @@ export function GlossaryModal({
                         No glossary words for this book yet
                       </p>
                       <p className="text-xs max-w-sm">
-                        Right-click any word while reading to look it up or save it here, then test
+                        <span className="pointer-coarse:hidden">Right-click</span><span className="hidden pointer-coarse:inline">Long-press</span> any word while reading to look it up or save it here, then test
                         yourself with flashcards.
                       </p>
                     </div>
