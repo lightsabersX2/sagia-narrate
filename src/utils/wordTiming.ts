@@ -49,3 +49,27 @@ export function wordAtRatio(timeline: TimedWord[], ratio: number): TimedWord | n
   }
   return timeline[lo];
 }
+
+/** Finds the word spoken at `seconds` in a timeline measured in seconds; null before the first word. */
+export function wordAtTime(timeline: TimedWord[], seconds: number): TimedWord | null {
+  if (timeline.length === 0 || seconds < timeline[0].from) return null;
+  let lo = 0;
+  let hi = timeline.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (timeline[mid].from <= seconds) lo = mid;
+    else hi = mid - 1;
+  }
+  return timeline[lo];
+}
+
+/**
+ * Turns measured word times (start and end in hundredths of a second, two numbers per word) into a
+ * timeline in seconds. Returns null when the times do not fit the words of `text`.
+ */
+export function measuredWordTimeline(text: string, centiseconds: number[] | null | undefined): TimedWord[] | null {
+  if (!centiseconds) return null;
+  const words = estimateWordTimeline(text);
+  if (words.length === 0 || centiseconds.length !== words.length * 2) return null;
+  return words.map((w, i) => ({ start: w.start, end: w.end, from: centiseconds[2 * i] / 100, to: centiseconds[2 * i + 1] / 100 }));
+}

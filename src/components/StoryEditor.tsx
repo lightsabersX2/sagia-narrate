@@ -363,6 +363,41 @@ export function StoryEditor({
     if (highlight && !followPaused) setFollowPaused(true);
   };
 
+  // The return button only helps when the spoken word is out of sight. When the reader settles with the
+  // word back in the calm band, following simply resumes.
+  const [activeInView, setActiveInView] = useState(true);
+  const settleTimerRef = useRef<number | null>(null);
+  const measureActiveInView = useCallback(() => {
+    const g = activeTargetGeometry();
+    if (!g) return null;
+    const top = g.targetTop - g.scrollTop;
+    setActiveInView(top >= 0 && top + g.targetHeight <= g.viewHeight);
+    return { top, g };
+  }, [activeTargetGeometry]);
+
+  useLayoutEffect(() => {
+    if (followPaused) measureActiveInView();
+    else setActiveInView(true);
+  }, [followPaused, highlight?.wordStart, highlight?.chunkStart, measureActiveInView]);
+
+  useEffect(
+    () => () => {
+      if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current);
+    },
+    [],
+  );
+
+  const handleReaderScroll = () => {
+    if (!followPaused) return;
+    measureActiveInView();
+    if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current);
+    settleTimerRef.current = window.setTimeout(() => {
+      settleTimerRef.current = null;
+      const m = measureActiveInView();
+      if (m && followScrollTarget(m.g) === null) setFollowPaused(false);
+    }, 700);
+  };
+
   const handleReaderKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (MANUAL_SCROLL_KEYS.has(e.key)) pauseFollow();
   };
@@ -1109,6 +1144,7 @@ export function StoryEditor({
           onContextMenu={(e) => openContextMenuAt(e, "reader")}
           onWheel={pauseFollow}
           onTouchMove={pauseFollow}
+          onScroll={handleReaderScroll}
           onKeyDown={handleReaderKeyDown}
           onPointerDown={handleReaderPointerDown}
           tabIndex={0}
@@ -1130,7 +1166,7 @@ export function StoryEditor({
           />
           <span className="relative z-10">{renderHighlightedContent()}</span>
         </div>
-        {followPaused && highlight && highlightMode !== "off" && (
+        {followPaused && !activeInView && highlight && highlightMode !== "off" && (
           <button
             type="button"
             onClick={handleScrollToActive}

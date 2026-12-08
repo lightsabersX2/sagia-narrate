@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estimateWordTimeline, wordAtRatio } from "../src/utils/wordTiming";
+import { estimateWordTimeline, wordAtRatio, measuredWordTimeline, wordAtTime } from "../src/utils/wordTiming";
 
 describe("estimateWordTimeline", () => {
   const text = "High above the city, on a tall column. “Bonjour,” dit le Loup.";
@@ -29,5 +29,24 @@ describe("wordAtRatio", () => {
     expect(wordAtRatio(timeline, 0)!.start).toBe(0);
     expect(wordAtRatio(timeline, 0.99)!.start).toBe(8);
     expect(wordAtRatio([], 0.5)).toBeNull();
+  });
+});
+
+describe("measured word times", () => {
+  it("builds a timeline in seconds when every word has a time", () => {
+    const t = measuredWordTimeline("Once upon a time.", [30, 60, 62, 90, 92, 100, 102, 140]);
+    expect(t?.map((w) => [w.from, w.to])).toEqual([[0.3, 0.6], [0.62, 0.9], [0.92, 1], [1.02, 1.4]]);
+  });
+
+  it("refuses times that do not fit the words", () => {
+    expect(measuredWordTimeline("Once upon a time.", [30, 60])).toBeNull();
+    expect(measuredWordTimeline("Once upon a time.", null)).toBeNull();
+  });
+
+  it("finds no word during the silence before the first one, then the word being spoken", () => {
+    const t = measuredWordTimeline("Once upon a time.", [30, 60, 62, 90, 92, 100, 102, 140])!;
+    expect(wordAtTime(t, 0.1)).toBeNull();
+    expect(wordAtTime(t, 0.7)?.start).toBe(5);
+    expect(wordAtTime(t, 5)?.start).toBe(12);
   });
 });

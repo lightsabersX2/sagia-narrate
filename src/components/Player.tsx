@@ -102,10 +102,10 @@ import {
   onBrowserKokoroProgress,
 } from "../services/browserKokoro";
 import { getNextTextChunk, TextChunk } from "../utils/textChunking";
-import { estimateWordTimeline, TimedWord, wordAtRatio } from "../utils/wordTiming";
+import { estimateWordTimeline, measuredWordTimeline, TimedWord, wordAtRatio, wordAtTime } from "../utils/wordTiming";
 import { deviceVoiceFor, languageTag } from "../utils/language";
 import { hashCacheKey } from "../services/audioCacheDb";
-import { fetchDemoAudio } from "../services/demoAudio";
+import { demoWordTimes, fetchDemoAudio, loadDemoTimings, prefetchDemoStory, toWav } from "../services/demoAudio";
 import { sanitizeTtsText } from "../utils/ttsText";
 import { parseChapters, getChapterAtPosition, chapterLabelPrefix, Chapter } from "../utils/chapters";
 import {
@@ -254,7 +254,8 @@ export function Player({
   const [demoReady, setDemoReady] = useState(false);
   const activeClipRateRef = useRef<number | null>(null);
   const fellBackFromDemoRef = useRef(false);
-  const activeClipRef = useRef<{ startPos: number; endPos: number; timeline: TimedWord[] } | null>(null);
+  // `measured` timelines are in seconds from the recording; the others are shares of the clip's length.
+  const activeClipRef = useRef<{ startPos: number; endPos: number; timeline: TimedWord[]; measured: boolean } | null>(null);
   const lastWordStartRef = useRef<number | null>(null);
   const [currentPos, setCurrentPos] = useState(story.lastReadPosition ?? 0);
   const [scrubPos, setScrubPos] = useState<number | null>(null);
@@ -521,9 +522,22 @@ export function Player({
     void refreshCacheStats();
   }, [refreshCacheStats]);
 
+  // Once a recording plays, fetch the rest of its clips while the screen is on.
+  useEffect(() => {
+    if (!isPlaying) return;
+    const rec = getDemoRecording(story.id, story.content);
+    if (!rec || voiceSource !== rec.engine) return;
+    void prefetchDemoStory(
+      story.id,
+      story.content,
+      (text) => hashCacheKey(rec.engine, rec.voice, 1, sanitizeTtsText(text)),
+      activeChunkStartRef.current,
+    );
+  }, [isPlaying, voiceSource, story.id, story.content, demoReady]);
+
   useEffect(() => {
     let alive = true;
-    void loadDemoManifest().then(() => {
+    void Promise.all([loadDemoManifest(), loadDemoTimings()]).then(() => {
       if (alive) setDemoReady(true);
     });
     return () => {
@@ -594,7 +608,7 @@ export function Player({
     [],
   );
 
-  // Audio clips carry no word timings, so the word being read is estimated from the clip's progress.
+  // Recordings come with measured word times; other clips estimate the word from the clip's progress.
   useEffect(() => {
     if (!isPlaying || highlightMode !== "word") return;
     let frame = 0;
@@ -604,7 +618,9 @@ export function Player({
       const clip = activeClipRef.current;
       if (!audio || !clip || audio.paused || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
       if (isScrubbingRef.current || isPlayingOfflineRef.current) return;
-      const word = wordAtRatio(clip.timeline, audio.currentTime / audio.duration);
+      const word = clip.measured
+        ? wordAtTime(clip.timeline, audio.currentTime)
+        : wordAtRatio(clip.timeline, audio.currentTime / audio.duration);
       if (!word || word.start === lastWordStartRef.current) return;
       lastWordStartRef.current = word.start;
       highlightChunk(clip.startPos, clip.endPos, clip.startPos + word.start, clip.startPos + word.end);
@@ -624,6 +640,16 @@ export function Player({
   }, []);
 
   const generateNextChunkRef = useRef<() => Promise<void>>(async () => {});
+
+  // Measured word times apply only while the clip playing is the story's own recording.
+  const recordedWordTimes = (startPos: number, text: string): TimedWord[] | null => {
+    const st = storyRef.current;
+    const rec = getDemoRecording(st.id, st.content);
+    if (!rec || voiceSourceRef.current !== rec.engine) return null;
+    const voice = rec.engine === "kokoro" ? selectedKokoroVoiceRef.current : selectedGeminiVoiceRef.current;
+    if (voice !== rec.voice) return null;
+    return measuredWordTimeline(text, demoWordTimes(st.id, st.content, startPos));
+  };
 
   const playNext = useCallback(() => {
     if (!shouldPlayRef.current) return;
@@ -748,10 +774,12 @@ export function Player({
       isUnlockingAudioRef.current = false;
       audioRef.current.src = next.url;
       activeClipRateRef.current = next.playbackRate ?? null;
+      const measured = recordedWordTimes(next.startPos, next.originalText);
       activeClipRef.current = {
         startPos: next.startPos,
         endPos: next.endPos,
-        timeline: estimateWordTimeline(next.originalText),
+        timeline: measured ?? estimateWordTimeline(next.originalText),
+        measured: Boolean(measured),
       };
       lastWordStartRef.current = null;
       audioRef.current.playbackRate =
@@ -1724,7 +1752,9 @@ export function Player({
     const key = await hashCacheKey(rec.engine, rec.voice, 1, sanitizeTtsText(chunk.text));
     const blob = await fetchDemoAudio(key).catch(() => null);
     if (!blob) return false;
-    const word = estimateWordTimeline(chunk.text).find((w) => pos - chunk.startPos >= w.start && pos - chunk.startPos < w.end);
+    const offset = pos - chunk.startPos;
+    const measured = measuredWordTimeline(chunk.text, demoWordTimes(story.id, story.content, chunk.startPos));
+    const word = (measured ?? estimateWordTimeline(chunk.text)).find((w) => offset >= w.start && offset < w.end);
     if (!word) return false;
     const url = URL.createObjectURL(blob);
     previewBlobUrlRef.current = url;
@@ -1735,14 +1765,18 @@ export function Player({
       a.onerror = () => resolve();
     });
     if (!Number.isFinite(a.duration) || a.duration <= 0) return false;
-    const start = Math.max(0, word.from * a.duration - 0.06);
-    const end = Math.min(a.duration, word.to * a.duration + 0.1);
+    const scale = measured ? 1 : a.duration;
+    const start = Math.max(0, word.from * scale - 0.04);
+    const end = Math.min(a.duration, word.to * scale + 0.08);
     a.currentTime = start;
     a.ontimeupdate = () => {
       if (a.currentTime >= end) stopPreview();
     };
     a.onended = () => stopPreview();
     await a.play().catch(() => stopPreview());
+    window.setTimeout(() => {
+      if (previewAudioRef.current === a) stopPreview();
+    }, ((end - start) * 1000) / (a.playbackRate || 1) + 40);
     return true;
   };
 
@@ -1871,7 +1905,7 @@ export function Player({
         if (controller.signal.aborted) return;
         if (res) {
           if (!res.fromCache && res.tokenCount > 0) onTokenUsage(res.tokenCount);
-          blobs.push(res.blob);
+          blobs.push(await toWav(res.blob));
         }
         setExportProgress({ current: i + 1, total: allChunks.length });
       }

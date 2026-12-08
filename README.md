@@ -92,8 +92,9 @@ Put your Gemini API key in `.env` as `GEMINI_API_KEY`. The key stays on the serv
 | `npm run build` | Builds the app and the server into `dist/` |
 | `npm run build:web` | Builds the static web version, which has no server |
 | `npm run render:demo` | Records the sample stories with a running Kokoro server |
+| `npm run align:demo` | Measures when each word is spoken in the recordings, so the highlight follows the voice |
 
-`npm run render:demo` records Kokoro stories with a running Kokoro server and Gemini stories through a running `npm run dev` with a Gemini key, set by `SAGIA_URL`.
+`npm run render:demo` records Kokoro stories with a running Kokoro server and Gemini stories through a running `npm run dev` with a Gemini key, set by `SAGIA_URL`. After a new recording, run `npm run align:demo`. It needs [mlx-whisper](https://github.com/ml-explore/mlx-examples/tree/main/whisper) on a Mac with Apple Silicon, set by `WHISPER_PYTHON`, and runs on your computer only.
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes the architecture and the rules that keep the app safe. `ROADMAP.md` lists what comes next.
 

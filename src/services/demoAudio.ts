@@ -23,6 +23,88 @@ const DEMO_SAMPLE_RATE = 24000;
 let manifest: DemoManifest | null = null;
 let manifestPromise: Promise<DemoManifest | null> | null = null;
 
+interface DemoTimings {
+  version: 1;
+  stories: Record<string, { fingerprint: string; clips: Record<string, number[]> }>;
+}
+let timings: DemoTimings | null = null;
+let timingsPromise: Promise<void> | null = null;
+
+/** Measured word times for the recordings; without them the highlight falls back to an estimate. */
+export function loadDemoTimings(): Promise<void> {
+  if (!timingsPromise) {
+    timingsPromise = fetch(`${DEMO_BASE}timings.json`, { cache: "no-cache" })
+      .then((res) => (res.ok ? (res.json() as Promise<DemoTimings>) : null))
+      .then((data) => {
+        timings = data && data.version === 1 ? data : null;
+      })
+      .catch(() => {
+        timingsPromise = null;
+      });
+  }
+  return timingsPromise;
+}
+
+/** Word start and end times, in hundredths of a second, for the recorded clip that starts at `startPos`. */
+export function demoWordTimes(storyId: string, content: string, startPos: number): number[] | null {
+  const story = timings?.stories[storyId];
+  if (!story || story.fingerprint !== fingerprintText(content)) return null;
+  return story.clips[String(startPos)] ?? null;
+}
+
+// Clip bytes kept in memory, so playback goes on when a phone locks its screen and stops loading.
+const clipBytes = new Map<string, Promise<ArrayBuffer | null>>();
+
+function clipFile(cacheKey: string): string | null {
+  return manifest?.files[cacheKey] ?? null;
+}
+
+function loadClipBytes(file: string, signal?: AbortSignal): Promise<ArrayBuffer | null> {
+  let pending = clipBytes.get(file);
+  if (!pending) {
+    pending = fetchWithRetry(`${DEMO_BASE}${file}`).catch((err) => {
+      clipBytes.delete(file);
+      throw err;
+    });
+    clipBytes.set(file, pending);
+  }
+  if (!signal) return pending;
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(new DOMException("Aborted", "AbortError"));
+    if (signal.aborted) return abort();
+    signal.addEventListener("abort", abort, { once: true });
+    pending!.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+  });
+}
+
+/**
+ * Downloads every remaining clip of a recorded story while the page is in front, a few at a time,
+ * starting at `fromPos`. The files are small, about 9 MB for the longest story.
+ */
+export async function prefetchDemoStory(
+  storyId: string,
+  content: string,
+  keyFor: (text: string) => Promise<string>,
+  fromPos: number,
+): Promise<void> {
+  const rec = getDemoRecording(storyId, content);
+  if (!rec) return;
+  const files: string[] = [];
+  for (const [start, end] of rec.chunks) {
+    if (end <= fromPos) continue;
+    const file = clipFile(await keyFor(content.slice(start, end)));
+    if (file) files.push(file);
+  }
+  let next = 0;
+  const worker = async () => {
+    while (next < files.length) {
+      const file = files[next++];
+      await loadClipBytes(file).catch(() => null);
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+}
+
 export function loadDemoManifest(): Promise<DemoManifest | null> {
   if (!manifestPromise) {
     manifestPromise = fetch(`${DEMO_BASE}manifest.json`, { cache: "no-cache" })
@@ -119,15 +201,21 @@ async function fetchWithRetry(url: string, signal?: AbortSignal): Promise<ArrayB
 }
 
 /**
- * Fetches a pre-rendered clip and returns it as 16-bit PCM WAV, the format the player,
- * the quality checks and the WAV export expect.
+ * Returns a pre-rendered clip as the MP3 it was saved as. Playback uses it directly, so nothing has to be
+ * decoded while a phone's screen is off; the WAV export converts it with toWav.
  */
 export async function fetchDemoAudio(cacheKey: string, signal?: AbortSignal): Promise<Blob | null> {
-  const file = manifest?.files[cacheKey];
+  const file = clipFile(cacheKey);
   if (!file) return null;
-  const encoded = await fetchWithRetry(`${DEMO_BASE}${file}`, signal);
+  const encoded = await loadClipBytes(file, signal);
   if (!encoded) return null;
+  return new Blob([encoded], { type: "audio/mpeg" });
+}
+
+/** Converts a clip to 16-bit PCM WAV for the export; WAV clips pass through unchanged. */
+export async function toWav(blob: Blob): Promise<Blob> {
+  if (blob.type !== "audio/mpeg") return blob;
   const ctx = new OfflineAudioContext(1, 1, DEMO_SAMPLE_RATE);
-  const decoded = await ctx.decodeAudioData(encoded);
+  const decoded = await ctx.decodeAudioData(await blob.arrayBuffer());
   return encodeWav(decoded.getChannelData(0), decoded.sampleRate);
 }
