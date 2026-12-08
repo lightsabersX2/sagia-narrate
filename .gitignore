@@ -8,3 +8,10 @@ dist/
 .venv*/
 coverage/
 dist-web/
+
+# Local agent notes, never public
+AGENT_HANDOFF.md
+AGENTS.md
+CLAUDE.md
+MEMORY.md
+HANDOFF.md

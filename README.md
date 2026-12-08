@@ -87,7 +87,7 @@ Put your Gemini API key in `.env` as `GEMINI_API_KEY`. The key stays on the serv
 
 `npm run render:demo` records Kokoro stories with a running Kokoro server and Gemini stories through a running `npm run dev` with a Gemini key, set by `SAGIA_URL`.
 
-`AGENT_HANDOFF.md` describes the architecture and the rules that keep the app safe. `ROADMAP.md` lists what comes next.
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes the architecture and the rules that keep the app safe. `ROADMAP.md` lists what comes next.
 
 ## Licence
 

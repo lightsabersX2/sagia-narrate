@@ -8,7 +8,6 @@
         ".gitignore",
         ".dockerignore",
         ".env.example",
-        "AGENT_HANDOFF.md",
         "Dockerfile",
         "LICENSE",
         "README.md",
@@ -25,7 +24,8 @@
         "src/**",
         "scripts/*",
         "tests/*",
-        ".github/workflows/*"
+        ".github/workflows/*",
+        "docs/**"
       ],
       "origin": "own"
     },
