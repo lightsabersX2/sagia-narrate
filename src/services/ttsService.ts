@@ -301,6 +301,7 @@ export async function generateKokoroTTS(
   if (!sanitizedText) return null;
 
   const cacheKey = await hashCacheKey("kokoro", voiceName, speed, sanitizedText);
+  const usesBrowserKokoro = IS_STATIC_DEMO && isBrowserKokoroEnabled() && isBrowserKokoroVoice(voiceName);
 
   if (!bypassCache) {
     const memHit = getMemoryCached(cacheKey);
@@ -308,7 +309,7 @@ export async function generateKokoroTTS(
 
     const diskHit = await getPersistentAudio(cacheKey);
     if (diskHit) {
-      setMemoryCached(cacheKey, diskHit);
+      if (!usesBrowserKokoro) setMemoryCached(cacheKey, diskHit);
       return { ...diskHit, fromCache: true, cacheKey };
     }
   }
@@ -333,10 +334,10 @@ export async function generateKokoroTTS(
     }
   }
 
-  if (IS_STATIC_DEMO && isBrowserKokoroEnabled() && isBrowserKokoroVoice(voiceName)) {
+  if (usesBrowserKokoro) {
     const blob = await synthesizeInBrowser(sanitizedText, voiceName, speed, signal);
     const entry = { blob, tokenCount: 0 };
-    setMemoryCached(cacheKey, entry);
+    // The playback queue already retains upcoming WAVs. Reuse older clips from disk.
     void putPersistentAudio(cacheKey, blob, 0);
     return { ...entry, fromCache: false, cacheKey };
   }
