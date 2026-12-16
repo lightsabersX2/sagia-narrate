@@ -34,26 +34,80 @@ export function onBrowserKokoroProgress(fn: (p: Progress) => void): () => void {
 
 let worker: Worker | null = null;
 let nextId = 1;
-const pending = new Map<number, { resolve: (b: Blob) => void; reject: (e: Error) => void }>();
+type Job = {
+  id: number;
+  text: string;
+  voice: string;
+  speed: number;
+  resolve: (blob: Blob) => void;
+  reject: (error: Error) => void;
+  cleanup: () => void;
+};
+
+const pending = new Map<number, Job>();
+let activeId: number | null = null;
+
+function resetWorker(error: Error): void {
+  worker?.terminate();
+  worker = null;
+  activeId = null;
+  for (const job of pending.values()) {
+    job.cleanup();
+    job.reject(error);
+  }
+  pending.clear();
+}
+
+// Seeking, previews, and playback can all request audio. Send just one job at a
+// time: aborting a promise does not interrupt an ONNX inference already running.
+function sendNext(): void {
+  if (activeId !== null) return;
+  const job = pending.values().next().value;
+  if (!job) return;
+  activeId = job.id;
+  try {
+    getWorker().postMessage({ id: job.id, text: job.text, voice: job.voice, speed: job.speed });
+  } catch {
+    failWorker();
+  }
+}
+
+function failWorker(): void {
+  const error = new Error("Kokoro stopped before completing the request. Try again or switch to your device’s voice.");
+  resetWorker(error);
+  emit({ loaded: 0, total: 0, ready: false, error: error.message });
+}
 
 function getWorker(): Worker {
   if (!worker) {
-    worker = new Worker(new URL("../workers/kokoroWorker.ts", import.meta.url), { type: "module" });
-    worker.onmessage = (event) => {
+    const instance = new Worker(new URL("../workers/kokoroWorker.ts", import.meta.url), { type: "module" });
+    worker = instance;
+    instance.onerror = (event) => {
+      event.preventDefault();
+      if (worker === instance) failWorker();
+    };
+    instance.onmessageerror = () => {
+      if (worker === instance) failWorker();
+    };
+    instance.onmessage = (event) => {
+      if (worker !== instance) return;
       const msg = event.data;
       if (msg.type === "progress") emit({ loaded: msg.loaded, total: msg.total });
       else if (msg.type === "ready") emit({ ready: true, error: undefined });
-      else if (msg.type === "audio") {
-        emit({ ready: true });
-        pending.get(msg.id)?.resolve(new Blob([msg.wav], { type: "audio/wav" }));
+      else if (msg.type === "audio" || msg.type === "error") {
+        if (msg.type === "audio") emit({ ready: true, error: undefined });
+        else if (msg.id === -1 || pending.has(msg.id)) emit({ error: msg.message });
+        if (msg.id !== activeId) return;
+
+        const job = pending.get(msg.id);
         pending.delete(msg.id);
-      } else if (msg.type === "error") {
-        emit({ error: msg.message });
-        const p = pending.get(msg.id);
-        if (p) {
-          p.reject(new Error(msg.message));
-          pending.delete(msg.id);
+        activeId = null;
+        if (job) {
+          job.cleanup();
+          if (msg.type === "audio") job.resolve(new Blob([msg.wav], { type: "audio/wav" }));
+          else job.reject(new Error(msg.message));
         }
+        sendNext();
       }
     };
   }
@@ -67,7 +121,11 @@ export function enableBrowserKokoro(): void {
   } catch {
     // The choice then lasts only for this visit.
   }
-  getWorker().postMessage({ type: "load" });
+  try {
+    getWorker().postMessage({ type: "load" });
+  } catch {
+    failWorker();
+  }
 }
 
 /** Removes the downloaded model from this browser and turns the engine off. */
@@ -77,8 +135,7 @@ export async function removeBrowserKokoro(): Promise<void> {
   } catch {
     // Nothing to remove.
   }
-  worker?.terminate();
-  worker = null;
+  resetWorker(new DOMException("Aborted", "AbortError"));
   emit({ loaded: 0, total: 0, ready: false, error: undefined });
   if (typeof caches !== "undefined") {
     for (const name of await caches.keys()) {
@@ -91,15 +148,13 @@ export function synthesizeInBrowser(text: string, voice: string, speed: number, 
   return new Promise((resolve, reject) => {
     if (signal?.aborted) return reject(new DOMException("Aborted", "AbortError"));
     const id = nextId++;
-    pending.set(id, { resolve, reject });
-    signal?.addEventListener(
-      "abort",
-      () => {
-        pending.delete(id);
-        reject(new DOMException("Aborted", "AbortError"));
-      },
-      { once: true },
-    );
-    getWorker().postMessage({ id, text, voice, speed });
+    const abort = () => {
+      pending.delete(id);
+      reject(new DOMException("Aborted", "AbortError"));
+    };
+    const cleanup = () => signal?.removeEventListener("abort", abort);
+    pending.set(id, { id, text, voice, speed, resolve, reject, cleanup });
+    signal?.addEventListener("abort", abort, { once: true });
+    sendNext();
   });
 }

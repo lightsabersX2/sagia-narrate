@@ -170,8 +170,9 @@ const ENGINE_CAPTION: Record<VoiceEngine, (recorded: boolean) => string> = {
 const MAX_QUEUE_SIZE = 2; // Keep prefetch lean to respect API rate limits
 // Recordings cost nothing to fetch, so buffer further ahead; a locked phone may delay fetching.
 const RECORDING_QUEUE_SIZE = 5;
-// Kokoro in the browser cannot synthesise while a phone's screen is off, so it prepares several minutes ahead.
+// Leave some audio ready for screen-off playback, without retaining minutes of WAV on phones.
 const BROWSER_KOKORO_QUEUE_SIZE = 12;
+const MOBILE_BROWSER_KOKORO_QUEUE_SIZE = 3;
 const SILENT_WAV_DATA_URI =
   "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
@@ -327,11 +328,12 @@ export function Player({
 
   // On the web build a recorded story plays its recording, which a pronunciation change cannot alter.
   const isRecordedOnWeb = IS_STATIC_DEMO && demoReady && Boolean(getDemoRecording(story.id, story.content));
+  const mobilePlayback = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
   const maxQueueSize = () =>
     getDemoRecording(storyRef.current.id, storyRef.current.content)
       ? RECORDING_QUEUE_SIZE
       : IS_STATIC_DEMO && voiceSourceRef.current === "kokoro"
-        ? BROWSER_KOKORO_QUEUE_SIZE
+        ? (mobilePlayback ? MOBILE_BROWSER_KOKORO_QUEUE_SIZE : BROWSER_KOKORO_QUEUE_SIZE)
         : MAX_QUEUE_SIZE;
   const mergedLexicon = useMemo(
     () => (isRecordedOnWeb ? {} : mergeLexicons(globalLexicon, story.lexicon)),
@@ -806,7 +808,7 @@ export function Player({
     if (shouldPlayRef.current && queueRef.current.length < maxQueueSize()) {
       void generateNextChunkRef.current();
     }
-  }, [highlightChunk, revokeActiveBlobUrl, stopPlayback, updateReadPosition]);
+  }, [highlightChunk, mobilePlayback, revokeActiveBlobUrl, stopPlayback, updateReadPosition]);
 
   const generateNextChunk = useCallback(async () => {
     if (!shouldPlayRef.current) return;
@@ -1037,7 +1039,7 @@ export function Player({
         }
       }
     }
-  }, [playNext, stopPlayback, updateReadPosition]);
+  }, [mobilePlayback, playNext, stopPlayback, updateReadPosition]);
 
   generateNextChunkRef.current = generateNextChunk;
 
