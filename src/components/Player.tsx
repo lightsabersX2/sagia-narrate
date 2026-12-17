@@ -102,7 +102,7 @@ import {
 } from "../services/browserKokoro";
 import { getNextTextChunk, TextChunk } from "../utils/textChunking";
 import { estimateWordTimeline, measuredWordTimeline, TimedWord, wordAtRatio, wordAtTime } from "../utils/wordTiming";
-import { deviceVoiceFor, languageTag } from "../utils/language";
+import { browserKokoroLanguageIssue, deviceVoiceFor, languageTag, voiceMatchesLanguage } from "../utils/language";
 import { hashCacheKey } from "../services/audioCacheDb";
 import { demoWordTimes, fetchDemoAudio, loadDemoTimings, prefetchDemoStory, toWav } from "../services/demoAudio";
 import { sanitizeTtsText } from "../utils/ttsText";
@@ -135,8 +135,6 @@ import { BookmarkList } from "./BookmarkList";
 import { SpeedSliderPopover } from "./SpeedSliderPopover";
 import { extractSentenceBounds, extractWordAtOffset } from "../utils/dictionary";
 
-const NON_ENGLISH_KOKORO_MESSAGE =
-  "Kokoro in this browser speaks English only, so your device's voice reads this story.";
 const SLEEP_MODES: SleepTimerMode[] = ["off", "5m", "15m", "30m", "chapter"];
 
 function formatRemainingTime(remainingChars: number, rate: number): string {
@@ -371,8 +369,8 @@ export function Player({
   const geminiGroups = useMemo(() => groupItems(GEMINI_VOICES), []);
   const kokoroGroups = useMemo(() => groupItems(KOKORO_VOICES), []);
   const deviceGroups = useMemo(
-    () => groupDeviceVoices(speechSynthesisVoices),
-    [speechSynthesisVoices],
+    () => groupDeviceVoices(IS_STATIC_DEMO ? speechSynthesisVoices.filter((voice) => voiceMatchesLanguage(voice, story.language)) : speechSynthesisVoices),
+    [speechSynthesisVoices, story.language],
   );
 
   // Refs synced with latest props/state to avoid stale closures in async loops & Media Session
@@ -865,7 +863,18 @@ export function Player({
     const currentSource = voiceSourceRef.current;
     const resolvedText = applyPronunciationLexicon(chunk.text, mergedLexiconRef.current);
 
+    if (IS_STATIC_DEMO && !languageTag(currentStory.language) && !getDemoRecording(currentStory.id, currentStory.content)) {
+      setError("Choose a story language and save the story before playing.");
+      stopPlayback();
+      return;
+    }
+
     if (currentSource === "device") {
+      if (languageTag(currentStory.language) && !deviceVoiceFor(speechVoicesRef.current, selectedDeviceVoiceRef.current, currentStory.language)) {
+        setError(`No device voice is available for ${currentStory.language}. Check your device voices and try again.`);
+        stopPlayback();
+        return;
+      }
       nextBufferPosRef.current = chunk.endPos;
       queueRef.current.push({
         url: null,
@@ -904,7 +913,9 @@ export function Player({
         storyTag !== "en" &&
         !demoChunkAt(currentStory.id, currentStory.content, "kokoro", selectedKokoroVoiceRef.current, chunk.startPos)
       ) {
-        throw new TtsError(NON_ENGLISH_KOKORO_MESSAGE, 404, false, true);
+        setError("Kokoro in this browser supports English. Choose Device for other languages.");
+        stopPlayback();
+        return;
       }
       const result =
         currentSource === "kokoro"
@@ -996,12 +1007,9 @@ export function Player({
             ? {
                 title: "Switched to your device's voices",
                 body: err.message,
-                short:
-                  err.message === NON_ENGLISH_KOKORO_MESSAGE
-                    ? "Kokoro speaks English only here, so your device's voice reads on."
-                    : "Sagia switched to your device's voice.",
+                short: "Sagia switched to your device's voice.",
                 offerBrowserKokoro:
-                  currentSource === "kokoro" && !isBrowserKokoroEnabled() && err.message !== NON_ENGLISH_KOKORO_MESSAGE,
+                  currentSource === "kokoro" && !isBrowserKokoroEnabled(),
               }
             : {
                 title: "Gemini Cloud quota reached",
@@ -1362,9 +1370,16 @@ export function Player({
         { id: "gemini", label: "Gemini", Icon: Cloud },
         { id: "device", label: "Device", Icon: Smartphone },
       ];
-  const showVoicePicker = !(webRecording && voiceSource === webRecording.engine);
+  const kokoroLanguageIssue = IS_STATIC_DEMO && !webRecording ? browserKokoroLanguageIssue(story.language) : null;
+  const kokoroLanguageHelp = kokoroLanguageIssue === "unknown"
+    ? "Choose a story language and save the story to use Kokoro."
+    : kokoroLanguageIssue === "unsupported"
+      ? "Kokoro in this browser supports English. Choose Device for other languages."
+      : null;
+  const showVoicePicker = !(webRecording && voiceSource === webRecording.engine) && !(voiceSource === "kokoro" && kokoroLanguageIssue);
 
   const handleVoiceSourceSwitch = (nextSource: VoiceEngine) => {
+    if (nextSource === "kokoro" && kokoroLanguageIssue) return;
     if (nextSource === voiceSource) return;
     stopPreview();
     voiceSourceRef.current = nextSource;
@@ -1741,8 +1756,16 @@ export function Player({
   const speakWithDevice = (spokenText: string) => {
     if (typeof window === "undefined" || !window.speechSynthesis) return;
     window.speechSynthesis.cancel();
+    if (IS_STATIC_DEMO && !languageTag(story.language)) {
+      setError("Choose a story language and save the story before playing.");
+      return;
+    }
     const u = new SpeechSynthesisUtterance(spokenText);
     const match = deviceVoiceFor(speechVoicesRef.current, selectedDeviceVoiceRef.current, story.language);
+    if (languageTag(story.language) && !match) {
+      setError(`No device voice is available for ${story.language}. Check your device voices and try again.`);
+      return;
+    }
     if (match) u.voice = match;
     const tag = languageTag(story.language);
     if (tag) u.lang = match?.lang ?? tag;
@@ -2098,8 +2121,10 @@ export function Player({
                           key={opt.id}
                           type="button"
                           onClick={() => handleVoiceSourceSwitch(opt.id)}
+                          disabled={opt.id === "kokoro" && Boolean(kokoroLanguageIssue)}
+                          aria-describedby={opt.id === "kokoro" && kokoroLanguageIssue ? "kokoro-language-help" : undefined}
                           aria-pressed={voiceSource === opt.id}
-                          className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                          className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                             voiceSource === opt.id
                               ? "bg-white text-text-burgundy shadow-xs"
                               : "text-text-burgundy/60 hover:text-text-burgundy"
@@ -2110,6 +2135,13 @@ export function Player({
                         </button>
                       ))}
                     </div>
+
+                    {kokoroLanguageHelp && <p id="kokoro-language-help" className="w-full text-xs text-text-burgundy/75">{kokoroLanguageHelp}</p>}
+                    {IS_STATIC_DEMO && voiceSource === "device" && languageTag(story.language) && speechSynthesisVoices.length > 0 && !deviceVoiceFor(speechSynthesisVoices, selectedDeviceVoice, story.language) && (
+                      <p role="status" className="w-full text-xs text-text-burgundy/75">
+                        No device voice is available for {story.language}. Check your device voices and try again.
+                      </p>
+                    )}
 
                     <div className={showVoicePicker ? "md:hidden" : "hidden"}>
                       <VoicePicker

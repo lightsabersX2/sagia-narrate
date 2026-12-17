@@ -10,6 +10,13 @@ export function languageTag(language?: string): string | null {
   return TAGS[language.trim().toLowerCase().split(/[\s(]/)[0]] ?? null;
 }
 
+export function voiceMatchesLanguage(voice: SpeechSynthesisVoice, language?: string): boolean {
+  const tag = languageTag(language);
+  if (!tag) return false;
+  const voiceTag = voice.lang.toLowerCase().replace("_", "-").split("-")[0];
+  return voiceTag === tag || (tag === "nb" && voiceTag === "no");
+}
+
 /** Picks a device voice that speaks the story's language, keeping the person's own choice when it already does. */
 export function deviceVoiceFor(
   voices: SpeechSynthesisVoice[],
@@ -19,7 +26,13 @@ export function deviceVoiceFor(
   const selected = voices.find((v) => v.name === selectedName);
   const tag = languageTag(language);
   if (!tag) return selected ?? voices[0];
-  const speaks = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace("_", "-").split("-")[0] === tag || (tag === "nb" && v.lang.toLowerCase().startsWith("no"));
+  const speaks = (v: SpeechSynthesisVoice) => voiceMatchesLanguage(v, language);
   if (selected && speaks(selected)) return selected;
-  return voices.find((v) => speaks(v) && v.default) ?? voices.find(speaks) ?? selected ?? voices[0];
+  return voices.find((v) => speaks(v) && v.default) ?? voices.find(speaks);
+}
+
+/** Whether browser Kokoro can synthesize a story, independently of recorded samples. */
+export function browserKokoroLanguageIssue(language?: string): "unknown" | "unsupported" | null {
+  const tag = languageTag(language);
+  return !tag ? "unknown" : tag === "en" ? null : "unsupported";
 }
