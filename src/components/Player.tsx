@@ -2427,7 +2427,7 @@ export function Player({
             </div>
 
             {/* Compact 3-Zone Floating Bar */}
-            <div className="px-2.5 sm:px-5 py-2 sm:py-3 grid grid-cols-[1fr_auto] md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 sm:gap-3">
+            <div className="px-3 sm:px-5 py-2.5 sm:py-3 grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-1.5 gap-y-2 sm:gap-3">
               {/* Left: Now Playing Info */}
               <button
                 type="button"
@@ -2462,7 +2462,7 @@ export function Player({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs sm:text-sm font-serif font-semibold text-text-burgundy break-words leading-tight">
+                  <div className="text-xs sm:text-sm font-serif font-semibold text-text-burgundy whitespace-nowrap overflow-x-auto leading-tight">
                     {story.title}
                   </div>
                   <div className="text-[10px] sm:text-[11px] text-text-burgundy/60 flex flex-wrap items-center gap-1.5 mt-0.5">
@@ -2506,7 +2506,7 @@ export function Player({
                   onClick={() => handleSkip(-150)}
                   aria-label="Skip backward 10 seconds"
                   title="Skip backward ~10s (←)"
-                  className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-secondary-container text-on-secondary-container hover:brightness-[0.96] dark:hover:brightness-110 flex items-center justify-center transition-[filter,background-color] cursor-pointer shrink-0"
+                  className="w-12 h-12 rounded-full bg-secondary-container text-on-secondary-container hover:brightness-[0.96] dark:hover:brightness-110 flex items-center justify-center transition-[filter,background-color] cursor-pointer shrink-0"
                 >
                   <Replay10Icon className="w-[19px] h-[19px] sm:w-[22px] sm:h-[22px]" />
                 </motion.button>
@@ -2526,7 +2526,7 @@ export function Player({
                         : "Play narration"
                   }
                   title={isPlaying ? "Pause (Space)" : "Play (Space)"}
-                  className={`h-10 sm:h-12 w-13 sm:w-[74px] bg-accent-coral hover:bg-[var(--sagia-coral-hover)] text-[var(--sagia-on-coral)] flex items-center justify-center transition-[border-radius,background-color] duration-300 disabled:opacity-50 shadow-sm cursor-pointer shrink-0 ${
+                  className={`h-12 w-14 sm:w-[74px] bg-accent-coral hover:bg-[var(--sagia-coral-hover)] text-[var(--sagia-on-coral)] flex items-center justify-center transition-[border-radius,background-color] duration-300 disabled:opacity-50 shadow-sm cursor-pointer shrink-0 ${
                     isPlaying ? "rounded-[16px] sm:rounded-[18px]" : "rounded-full"
                   }`}
                 >
@@ -2547,7 +2547,7 @@ export function Player({
                   onClick={() => handleSkip(150)}
                   aria-label="Skip forward 10 seconds"
                   title="Skip forward ~10s (→)"
-                  className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-secondary-container text-on-secondary-container hover:brightness-[0.96] dark:hover:brightness-110 flex items-center justify-center transition-[filter,background-color] cursor-pointer shrink-0"
+                  className="w-12 h-12 rounded-full bg-secondary-container text-on-secondary-container hover:brightness-[0.96] dark:hover:brightness-110 flex items-center justify-center transition-[filter,background-color] cursor-pointer shrink-0"
                 >
                   <Forward10Icon className="w-[19px] h-[19px] sm:w-[22px] sm:h-[22px]" />
                 </motion.button>
@@ -2608,7 +2608,7 @@ export function Player({
                       ? "Hide controls"
                       : "Open engine, chapters, highlight mode, glossary, sleep timer & bookmarks"
                   }
-                  className={`relative h-8 px-2.5 rounded-full flex items-center gap-1 text-xs font-medium transition-colors cursor-pointer shrink-0 ${
+                  className={`relative h-12 sm:h-8 min-w-12 sm:min-w-0 px-2.5 rounded-full flex items-center justify-center gap-1 text-xs font-medium transition-colors cursor-pointer shrink-0 ${
                     dockExpanded
                       ? "bg-text-burgundy text-bg-beige"
                       : "bg-surface-gray hover:bg-surface-gray/80 text-text-burgundy"

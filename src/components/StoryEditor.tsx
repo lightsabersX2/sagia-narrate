@@ -893,7 +893,7 @@ export function StoryEditor({
               transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
               role="menu"
               aria-label="Add story options"
-              className="absolute right-0 mt-2 w-[min(15rem,calc(100vw-3rem))] bg-white rounded-2xl shadow-xl border border-text-burgundy/10 p-1.5 z-50"
+              className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-[min(15rem,calc(100vw-3rem))] bg-white rounded-2xl shadow-xl border border-text-burgundy/10 p-1.5 z-50"
             >
               <button
                 type="button"
