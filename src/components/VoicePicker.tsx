@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
-import { ChevronDown, Search, Volume2, Square, Check, X, Loader2, Star, Cloud, Cpu, Smartphone } from "lucide-react";
+import { ChevronDown, Search, Volume2, Square, Check, X, Loader2, Star } from "lucide-react";
 import { VoiceGroup, VoiceItem } from "../data/voices";
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
   placeholder?: string;
   dropDirection?: "up" | "down";
   compact?: boolean;
-  /** Which engine the voices belong to, shown as an icon so a voice's source is always visible. */
+  /** The selected voice source, used in the control's descriptive title. */
   engine?: "kokoro" | "gemini" | "device";
 }
 
@@ -163,7 +163,6 @@ export function VoicePicker({
             aria-hidden="true"
           />
         )}
-        {engine && <EngineIcon engine={engine} size={compact ? 12 : 14} />}
         <span className="truncate">{selectedVoice?.name ?? placeholder}</span>
         {!compact && selectedVoice?.badge && (
           <span className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-accent-lavender/35 text-text-burgundy shrink-0">
@@ -385,9 +384,4 @@ export function VoicePicker({
       )}
     </div>
   );
-}
-
-function EngineIcon({ engine, size }: { engine: "kokoro" | "gemini" | "device"; size: number }) {
-  const Icon = engine === "gemini" ? Cloud : engine === "kokoro" ? Cpu : Smartphone;
-  return <Icon size={size} className="shrink-0 text-text-burgundy/60" aria-label={ENGINE_NAME[engine]} />;
 }

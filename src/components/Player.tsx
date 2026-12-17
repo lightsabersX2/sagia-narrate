@@ -12,7 +12,7 @@ import {
   Headphones,
   Repeat,
   Cloud,
-  Cpu,
+  MessageCircle,
   Smartphone,
 } from "lucide-react";
 
@@ -93,7 +93,6 @@ import {
 } from "../services/ttsService";
 import { AudioCacheStats } from "../services/audioCacheDb";
 import { IS_STATIC_DEMO, demoChunkAt, getDemoRecording, loadDemoManifest } from "../services/demoAudio";
-import { DEMO_STORIES } from "../data/demoStories";
 import {
   BROWSER_KOKORO_DOWNLOAD_MB,
   enableBrowserKokoro,
@@ -160,7 +159,7 @@ const ENGINE_CAPTION: Record<VoiceEngine, (recorded: boolean) => string> = {
     recorded
       ? "Kokoro is an open voice model. This story was recorded with it in advance."
       : IS_STATIC_DEMO
-        ? "Kokoro is an open voice model. Here it reads your English text inside this browser."
+        ? "Kokoro can generate speech for English text in your browser."
         : "Kokoro is an open voice model that runs on your computer.",
   gemini: (recorded) =>
     recorded ? "Gemini voices come from Google. This story was recorded with them in advance." : "Gemini voices come from Google's cloud. Your text is sent to Google.",
@@ -1000,7 +999,7 @@ export function Player({
                 short:
                   err.message === NON_ENGLISH_KOKORO_MESSAGE
                     ? "Kokoro speaks English only here, so your device's voice reads on."
-                    : "There is no recording here, so your device's voice reads on.",
+                    : "Sagia switched to your device's voice.",
                 offerBrowserKokoro:
                   currentSource === "kokoro" && !isBrowserKokoroEnabled() && err.message !== NON_ENGLISH_KOKORO_MESSAGE,
               }
@@ -1351,15 +1350,15 @@ export function Player({
     ? ((webRecording.engine === "kokoro" ? KOKORO_VOICES : GEMINI_VOICES).find((v) => v.id === webRecording.voice)?.name ??
       webRecording.voice)
     : "";
-  const engineOptions: { id: VoiceEngine; label: string; Icon: typeof Cpu }[] = IS_STATIC_DEMO
+  const engineOptions: { id: VoiceEngine; label: string; Icon: typeof MessageCircle }[] = IS_STATIC_DEMO
     ? [
         webRecording
           ? { id: webRecording.engine, label: `Recorded: ${recordedVoiceName}`, Icon: Headphones }
-          : { id: "kokoro", label: "Kokoro", Icon: Cpu },
+          : { id: "kokoro", label: "Kokoro", Icon: MessageCircle },
         { id: "device", label: "Device", Icon: Smartphone },
       ]
     : [
-        { id: "kokoro", label: "Kokoro", Icon: Cpu },
+        { id: "kokoro", label: "Kokoro", Icon: MessageCircle },
         { id: "gemini", label: "Gemini", Icon: Cloud },
         { id: "device", label: "Device", Icon: Smartphone },
       ];
@@ -2189,30 +2188,6 @@ export function Player({
                     </div>
                   </div>
                 )}
-
-                {IS_STATIC_DEMO &&
-                  voiceSource === "kokoro" &&
-                  demoReady &&
-                  !getDemoRecording(story.id, story.content) && (
-                    <div
-                      role="status"
-                      className="bg-bg-beige/80 border border-text-burgundy/10 rounded-2xl p-3.5 flex flex-col gap-1.5 text-xs text-text-burgundy"
-                    >
-                      <span className="font-semibold">Kokoro reads the sample stories here</span>
-                      <p className="opacity-80 leading-relaxed">
-                        This page has Kokoro recordings of {DEMO_STORIES.map((d) => d.title).join(", ")}.
-                        Your own text plays with your device&apos;s voices. To hear it with Kokoro, run
-                        Sagia Narrate on your computer.{" "}
-                        <a
-                          className="underline"
-                          href="https://github.com/lightsabersX2/sagia-narrate#run-it-on-your-computer"
-                        >
-                          See how on GitHub
-                        </a>
-                        .
-                      </p>
-                    </div>
-                  )}
 
                 {fallbackNotice && (
                   <div

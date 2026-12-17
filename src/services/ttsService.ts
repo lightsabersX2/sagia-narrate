@@ -24,7 +24,7 @@ export interface TtsAudioResult {
 }
 
 export const DEMO_MISS_MESSAGE =
-  "On this page, only the sample stories have recordings, each in its own voice. Run Sagia Narrate on your computer to hear your own text with Kokoro or Gemini.";
+  "Download Kokoro to generate English speech in your browser.";
 
 const memoryCache = new Map<string, { blob: Blob; tokenCount: number }>();
 
