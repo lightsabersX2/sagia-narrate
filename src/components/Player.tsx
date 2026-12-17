@@ -12,8 +12,6 @@ import {
   Headphones,
   Repeat,
   Cloud,
-  MessageCircle,
-  Smartphone,
 } from "lucide-react";
 
 function Replay10Icon({ className = "w-[22px] h-[22px]" }: { className?: string }) {
@@ -92,7 +90,7 @@ import {
   TtsError,
 } from "../services/ttsService";
 import { AudioCacheStats } from "../services/audioCacheDb";
-import { IS_STATIC_DEMO, demoChunkAt, getDemoRecording, loadDemoManifest } from "../services/demoAudio";
+import { IS_STATIC_DEMO, demoChunkAt, getDemoRecording, isRecordedVoiceSelected, loadDemoManifest } from "../services/demoAudio";
 import {
   BROWSER_KOKORO_DOWNLOAD_MB,
   enableBrowserKokoro,
@@ -161,7 +159,7 @@ const ENGINE_CAPTION: Record<VoiceEngine, (recorded: boolean) => string> = {
         : "Kokoro is an open voice model that runs on your computer.",
   gemini: (recorded) =>
     recorded ? "Gemini voices come from Google. This story was recorded with them in advance." : "Gemini voices come from Google's cloud. Your text is sent to Google.",
-  device: () => "Device voices are built into your phone or computer and work offline.",
+  device: () => "System voices are provided by your phone or computer.",
 };
 
 const MAX_QUEUE_SIZE = 2; // Keep prefetch lean to respect API rate limits
@@ -913,7 +911,7 @@ export function Player({
         storyTag !== "en" &&
         !demoChunkAt(currentStory.id, currentStory.content, "kokoro", selectedKokoroVoiceRef.current, chunk.startPos)
       ) {
-        setError("Kokoro in this browser supports English. Choose Device for other languages.");
+        setError("Kokoro in this browser supports English. Choose System voices for other languages.");
         stopPlayback();
         return;
       }
@@ -1358,25 +1356,26 @@ export function Player({
     ? ((webRecording.engine === "kokoro" ? KOKORO_VOICES : GEMINI_VOICES).find((v) => v.id === webRecording.voice)?.name ??
       webRecording.voice)
     : "";
-  const engineOptions: { id: VoiceEngine; label: string; Icon: typeof MessageCircle }[] = IS_STATIC_DEMO
+  const engineOptions: { id: VoiceEngine; label: string; Icon?: typeof Headphones }[] = IS_STATIC_DEMO
     ? [
         webRecording
           ? { id: webRecording.engine, label: `Recorded: ${recordedVoiceName}`, Icon: Headphones }
-          : { id: "kokoro", label: "Kokoro", Icon: MessageCircle },
-        { id: "device", label: "Device", Icon: Smartphone },
+          : { id: "kokoro", label: "Kokoro" },
+        { id: "device", label: "System voices" },
       ]
     : [
-        { id: "kokoro", label: "Kokoro", Icon: MessageCircle },
+        { id: "kokoro", label: "Kokoro" },
         { id: "gemini", label: "Gemini", Icon: Cloud },
-        { id: "device", label: "Device", Icon: Smartphone },
+        { id: "device", label: "System voices" },
       ];
   const kokoroLanguageIssue = IS_STATIC_DEMO && !webRecording ? browserKokoroLanguageIssue(story.language) : null;
   const kokoroLanguageHelp = kokoroLanguageIssue === "unknown"
     ? "Choose a story language and save the story to use Kokoro."
     : kokoroLanguageIssue === "unsupported"
-      ? "Kokoro in this browser supports English. Choose Device for other languages."
+      ? "Kokoro in this browser supports English. Choose System voices for other languages."
       : null;
-  const showVoicePicker = !(webRecording && voiceSource === webRecording.engine) && !(voiceSource === "kokoro" && kokoroLanguageIssue);
+  const recordedVoiceSelected = isRecordedVoiceSelected(webRecording, voiceSource);
+  const showVoicePicker = !recordedVoiceSelected && !(voiceSource === "kokoro" && kokoroLanguageIssue);
 
   const handleVoiceSourceSwitch = (nextSource: VoiceEngine) => {
     if (nextSource === "kokoro" && kokoroLanguageIssue) return;
@@ -2100,7 +2099,7 @@ export function Player({
                     <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
                     <p className="order-last w-full text-xs text-text-burgundy/65 leading-snug flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span>
-                        {webRecording && voiceSource === webRecording.engine
+                        {recordedVoiceSelected
                           ? `This story was recorded in advance with the voice ${recordedVoiceName}, so it plays right away.`
                           : ENGINE_CAPTION[voiceSource](false)}
                       </span>
@@ -2130,7 +2129,7 @@ export function Player({
                               : "text-text-burgundy/60 hover:text-text-burgundy"
                           }`}
                         >
-                          <opt.Icon size={13} aria-hidden="true" />
+                          {opt.Icon && <opt.Icon size={13} aria-hidden="true" />}
                           {opt.label}
                         </button>
                       ))}
@@ -2555,7 +2554,7 @@ export function Player({
 
               {/* Right: Voice Picker, Speed, Bookmark & Expand Drawer */}
               <div className="flex items-center justify-end gap-1.5">
-                {!showVoicePicker && (
+                {recordedVoiceSelected && (
                   <span
                     title="This story was recorded in advance"
                     className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-gray text-sm font-medium text-text-burgundy"

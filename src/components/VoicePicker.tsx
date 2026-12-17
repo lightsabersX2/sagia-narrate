@@ -19,7 +19,7 @@ interface Props {
   engine?: "kokoro" | "gemini" | "device";
 }
 
-const ENGINE_NAME = { kokoro: "Kokoro", gemini: "Gemini", device: "Device" } as const;
+const ENGINE_NAME = { kokoro: "Kokoro", gemini: "Gemini", device: "System" } as const;
 
 export function VoicePicker({
   engine,

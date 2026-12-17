@@ -5,6 +5,7 @@ import { DEMO_STORIES } from "../src/data/demoStories";
 import { hashCacheKey } from "../src/services/audioCacheDb";
 import { getNextTextChunk } from "../src/utils/textChunking";
 import { fingerprintText, sanitizeTtsText } from "../src/utils/ttsText";
+import { isRecordedVoiceSelected } from "../src/services/demoAudio";
 import { measuredWordTimeline } from "../src/utils/wordTiming";
 
 const dir = join(__dirname, "../public/demo/kokoro");
@@ -39,5 +40,14 @@ describe.each(DEMO_STORIES)("recording of $id", (story) => {
       expect(timeline).not.toBeNull();
       for (let i = 1; i < timeline!.length; i++) expect(timeline![i].from).toBeGreaterThanOrEqual(timeline![i - 1].from);
     }
+  });
+});
+
+describe("recorded voice label", () => {
+  it("only appears for a real recording with the selected source", () => {
+    expect(isRecordedVoiceSelected(null, "kokoro")).toBe(false);
+    expect(isRecordedVoiceSelected({ engine: "kokoro" }, "device")).toBe(false);
+    expect(isRecordedVoiceSelected({ engine: "kokoro" }, "kokoro")).toBe(true);
+    expect(isRecordedVoiceSelected({ engine: "gemini" }, "gemini")).toBe(true);
   });
 });

@@ -128,6 +128,11 @@ export function getDemoRecording(storyId: string, content: string): DemoStoryRec
   return rec;
 }
 
+/** A recorded-voice label is valid only for a matching recording and selected engine. */
+export function isRecordedVoiceSelected(recording: Pick<DemoStoryRecording, "engine"> | null, engine: string): boolean {
+  return recording !== null && recording.engine === engine;
+}
+
 /**
  * Returns the recorded chunk that contains `pos`, so playback after a seek starts where a
  * recording starts. Returns null when the story has no recording in this voice.
