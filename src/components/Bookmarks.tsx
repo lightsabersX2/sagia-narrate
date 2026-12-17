@@ -12,7 +12,6 @@ import {
   MoreHorizontal,
   GraduationCap,
   ArrowUpDown,
-  Globe,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -314,40 +313,15 @@ export function Bookmarks({
       )}
 
       {availableLanguages.length > 0 && (
-        <div
-          className="flex items-center gap-1 flex-wrap px-0.5"
-          role="group"
+        <select
           aria-label="Filter bookshelf by language"
+          value={languageFilter}
+          onChange={(event) => setLanguageFilter(event.target.value)}
+          className="min-h-11 max-w-full rounded-full bg-card-bg/70 px-3 text-xs font-medium text-text-burgundy"
         >
-          <button
-            type="button"
-            onClick={() => setLanguageFilter("all")}
-            aria-pressed={languageFilter === "all"}
-            className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium transition-colors cursor-pointer ${
-              languageFilter === "all"
-                ? "bg-text-burgundy text-bg-beige font-semibold"
-                : "bg-card-bg/70 text-text-burgundy/70 hover:bg-card-bg hover:text-text-burgundy"
-            }`}
-          >
-            All languages
-          </button>
-          {availableLanguages.map((lang) => (
-            <button
-              key={lang}
-              type="button"
-              onClick={() => setLanguageFilter(lang)}
-              aria-pressed={languageFilter === lang}
-              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium transition-colors cursor-pointer ${
-                languageFilter === lang
-                  ? "bg-text-burgundy text-bg-beige font-semibold"
-                  : "bg-card-bg/70 text-text-burgundy/70 hover:bg-card-bg hover:text-text-burgundy"
-              }`}
-            >
-              <Globe size={9} aria-hidden="true" />
-              <span>{lang}</span>
-            </button>
-          ))}
-        </div>
+          <option value="all">All languages</option>
+          {availableLanguages.map((lang) => <option key={lang} value={lang}>{lang}</option>)}
+        </select>
       )}
 
       {stories.length > 3 && (
@@ -435,7 +409,7 @@ export function Bookmarks({
                   className="text-left flex-1 min-w-0 cursor-pointer focus:outline-none"
                 >
                   <h4
-                    className={`font-serif text-[15px] font-semibold line-clamp-1 ${
+                    className={`font-serif text-[15px] font-semibold break-words ${
                       isActive ? "text-on-primary-container" : "text-text-burgundy"
                     }`}
                   >

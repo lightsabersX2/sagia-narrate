@@ -1,11 +1,9 @@
 /**
  * Kokoro-82M running in the visitor's browser through kokoro-js (WebGPU, or WebAssembly as a fallback).
- * The model is downloaded once from Hugging Face, about 90 MB, and cached by the browser.
+ * The model is downloaded from Hugging Face and cached by the browser.
  * Only the English voices work here; kokoro-js has no phonemiser for other languages.
  */
 const ENABLED_KEY = "sagia_voice_browser_kokoro";
-
-export const BROWSER_KOKORO_DOWNLOAD_MB = 90;
 
 export function isBrowserKokoroVoice(voice: string): boolean {
   return /^[ab][fm]_/.test(voice);

@@ -787,16 +787,19 @@ export function StoryEditor({
       />
 
       {/* Title, Author & Unified Add Story Menu */}
-      <div className="flex flex-row items-start justify-between gap-3 relative z-20">
-        <div className="flex-1 min-w-0 flex flex-col gap-1">
-          <input
-            type="text"
+      <div className="flex flex-col sm:flex-row items-start justify-between gap-3 relative z-20">
+        <div className="w-full sm:w-auto flex-1 min-w-0 flex flex-col gap-1">
+          <div className="relative grid min-w-0 text-2xl sm:text-3xl font-serif font-medium">
+          <span aria-hidden="true" className="invisible whitespace-pre-wrap break-words [grid-area:1/1]">{title || "Story title..."}{" "}</span>
+          <textarea
+            rows={1}
             aria-label="Story title"
             placeholder="Story title..."
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="text-2xl sm:text-3xl font-serif font-medium bg-transparent border-none outline-none placeholder:text-text-burgundy/35 text-text-burgundy w-full"
+            onChange={(e) => setTitle(e.target.value.replace(/[\r\n]+/g, " "))}
+            className="resize-none overflow-hidden bg-transparent border-none outline-none placeholder:text-text-burgundy/35 text-text-burgundy w-full h-full [grid-area:1/1]"
           />
+          </div>
           <input
             type="text"
             aria-label="Author name"
@@ -866,14 +869,14 @@ export function StoryEditor({
               aria-expanded={addMenuOpen}
               title="Start a blank story or import a book/file (.epub, .txt, .md, .html)"
               aria-label="Add story"
-              className="flex items-center justify-center gap-1.5 min-w-11 min-h-11 px-0 sm:min-w-0 sm:min-h-0 sm:px-3.5 sm:py-2 rounded-full bg-primary-container hover:brightness-[0.97] dark:hover:brightness-110 text-sm sm:text-xs font-semibold text-on-primary-container transition-all cursor-pointer disabled:opacity-60"
+              className="flex items-center justify-center gap-1.5 min-h-11 px-3 sm:min-h-0 sm:px-3.5 sm:py-2 rounded-full bg-primary-container hover:brightness-[0.97] dark:hover:brightness-110 text-sm sm:text-xs font-semibold text-on-primary-container transition-all cursor-pointer disabled:opacity-60"
             >
               {importing ? (
                 <Loader2 size={14} className="animate-spin text-accent-lime" />
               ) : (
                 <Plus size={20} className="sm:w-3.5 sm:h-3.5" aria-hidden="true" />
               )}
-              <span className="hidden sm:inline">{importing ? "Importing…" : "Add story"}</span>
+              <span>{importing ? "Importing…" : "Add story"}</span>
               <ChevronDown
                 size={13}
                 className={`hidden sm:inline opacity-65 transition-transform ${addMenuOpen ? "rotate-180" : ""}`}

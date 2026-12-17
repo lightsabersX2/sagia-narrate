@@ -121,7 +121,7 @@ export function Header({
           </motion.div>
 
           <div className="flex items-baseline gap-2.5 min-w-0">
-            <h1 className="text-lg sm:text-2xl font-semibold tracking-tight text-text-burgundy truncate">
+            <h1 className="text-lg sm:text-2xl font-semibold tracking-tight text-text-burgundy leading-tight break-words">
               Sagia Narrate
             </h1>
             <span className="hidden md:inline text-xs font-sans text-text-burgundy/55 truncate">

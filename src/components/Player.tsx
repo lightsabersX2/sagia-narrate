@@ -92,7 +92,6 @@ import {
 import { AudioCacheStats } from "../services/audioCacheDb";
 import { IS_STATIC_DEMO, demoChunkAt, getDemoRecording, isRecordedVoiceSelected, loadDemoManifest } from "../services/demoAudio";
 import {
-  BROWSER_KOKORO_DOWNLOAD_MB,
   enableBrowserKokoro,
   isBrowserKokoroEnabled,
   removeBrowserKokoro,
@@ -2066,7 +2065,7 @@ export function Player({
                     <button
                       type="button"
                       onClick={handleUseBrowserKokoro}
-                      title={`Downloads the Kokoro model once, about ${BROWSER_KOKORO_DOWNLOAD_MB} MB. English voices only.`}
+                      title="Download Kokoro to generate speech in your browser."
                       className="shrink-0 underline font-semibold cursor-pointer"
                     >
                       Use Kokoro in This Browser
@@ -2251,8 +2250,7 @@ export function Player({
                     )}
                     {fallbackNotice.offerBrowserKokoro && (
                       <p className="text-amber-800/80">
-                        Your browser downloads the Kokoro model once, about {BROWSER_KOKORO_DOWNLOAD_MB} MB, from Hugging Face.
-                        English voices only. Your text stays on this device.
+                        Your browser downloads Kokoro from Hugging Face. The model file is about 326 MB with WebGPU or 92 MB with WASM. Your text stays on this device.
                       </p>
                     )}
                   </div>
@@ -2429,12 +2427,12 @@ export function Player({
             </div>
 
             {/* Compact 3-Zone Floating Bar */}
-            <div className="px-2.5 sm:px-5 py-2 sm:py-3 grid grid-cols-[minmax(0,1fr)_auto_auto] md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 sm:gap-3">
+            <div className="px-2.5 sm:px-5 py-2 sm:py-3 grid grid-cols-[1fr_auto] md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 sm:gap-3">
               {/* Left: Now Playing Info */}
               <button
                 type="button"
                 onClick={() => setDockExpanded((prev) => !prev)}
-                className="flex items-center gap-2 sm:gap-2.5 min-w-0 text-left group cursor-pointer focus:outline-none"
+                className="col-span-2 md:col-span-1 flex items-center gap-2 sm:gap-2.5 min-w-0 text-left group cursor-pointer focus:outline-none"
                 title={dockExpanded ? "Collapse audio tools" : "Expand voice engine, chapters, highlight & bookmarks"}
               >
                 <div
@@ -2464,10 +2462,10 @@ export function Player({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs sm:text-sm font-serif font-semibold text-text-burgundy truncate leading-tight">
+                  <div className="text-xs sm:text-sm font-serif font-semibold text-text-burgundy break-words leading-tight">
                     {story.title}
                   </div>
-                  <div className="text-[10px] sm:text-[11px] text-text-burgundy/60 truncate flex items-center gap-1.5 mt-0.5">
+                  <div className="text-[10px] sm:text-[11px] text-text-burgundy/60 flex flex-wrap items-center gap-1.5 mt-0.5">
                     {isInitialBuffering ? (
                       <span className="text-accent-lime font-medium">Buffering…</span>
                     ) : isBuffering ? (
@@ -2661,8 +2659,7 @@ export function Player({
                 Download Kokoro to This Browser?
               </h2>
               <p className="text-sm leading-relaxed text-text-burgundy/80">
-                Kokoro is an open voice model. Your browser downloads it once from Hugging Face, about{" "}
-                {BROWSER_KOKORO_DOWNLOAD_MB} MB, and keeps it to read your English text. Your text stays on this device.
+                Your browser downloads Kokoro from Hugging Face. The model file is about 326 MB with WebGPU or 92 MB with WASM. Your text stays on this device.
               </p>
               <p className="text-sm leading-relaxed text-text-burgundy/80">
                 To remove it, choose Remove Kokoro from This Browser in the voice settings, or clear this site&apos;s data
