@@ -296,7 +296,7 @@ html.dark .ring-white {
 
 /* Material 3 Expressive Floating Bottom Audio Dock */
 .sagia-floating-dock {
-  background-color: color-mix(in srgb, var(--sagia-card) 93%, transparent);
+  background-color: var(--sagia-card);
   backdrop-filter: blur(24px) saturate(165%);
   -webkit-backdrop-filter: blur(24px) saturate(165%);
   box-shadow:
@@ -306,7 +306,7 @@ html.dark .ring-white {
 }
 
 html.dark .sagia-floating-dock {
-  background-color: color-mix(in srgb, var(--sagia-surface) 94%, transparent);
+  background-color: var(--sagia-surface);
   box-shadow:
     0 20px 52px -12px rgba(0, 0, 0, 0.72),
     0 1px 0 rgba(255, 255, 255, 0.08) inset,
