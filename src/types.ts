@@ -31,6 +31,7 @@ export interface Story {
   author?: string;
   language?: string;
   content: string;
+  importedHeadingTitles?: string[];
   lastReadPosition?: number;
   lastPlayedAt?: number;
   createdAt?: number;

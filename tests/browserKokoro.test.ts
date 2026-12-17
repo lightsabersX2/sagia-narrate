@@ -29,6 +29,15 @@ afterEach(async () => {
 });
 
 describe("browser Kokoro synthesis", () => {
+  it("marks touch-first requests for the smaller mobile model", async () => {
+    vi.stubGlobal("window", { matchMedia: () => ({ matches: true }) });
+    const pending = synthesizeInBrowser("A short test", "af_heart", 1);
+    const worker = FakeWorker.instances[0];
+    expect(worker.postMessage).toHaveBeenCalledWith(expect.objectContaining({ touchFirst: true }));
+    worker.finish(0);
+    await pending;
+  });
+
   it("does not start another inference until an aborted active job has finished", async () => {
     const controller = new AbortController();
     const first = synthesizeInBrowser("First clip", "af_heart", 1, controller.signal);

@@ -212,6 +212,7 @@ export function getStories(): Story[] {
         author,
         language,
         content,
+        importedHeadingTitles: Array.isArray(s.importedHeadingTitles) ? s.importedHeadingTitles.filter((x): x is string => typeof x === "string") : undefined,
         bookmarks: normalizeBookmarks(s.bookmarks as unknown[], content.length, updatedAt),
         lastReadPosition:
           typeof s.lastReadPosition === "number"
@@ -437,6 +438,7 @@ export function importLibraryJson(rawJson: string): Story[] {
       language:
         typeof item.language === "string" && item.language.trim() ? item.language.trim() : undefined,
       content,
+      importedHeadingTitles: Array.isArray(item.importedHeadingTitles) ? item.importedHeadingTitles.filter((x): x is string => typeof x === "string") : undefined,
       bookmarks: normalizeBookmarks(item.bookmarks as unknown[], content.length, updatedAt),
       lastReadPosition:
         typeof item.lastReadPosition === "number"

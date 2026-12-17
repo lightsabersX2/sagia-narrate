@@ -20,6 +20,22 @@ describe("getNextTextChunk", () => {
     expect(chunk.text.trimEnd().endsWith(".")).toBe(true);
   });
 
+  it("can bound every mobile chunk while preserving all text", () => {
+    const text = "A sentence for a long synthetic story. ".repeat(1600);
+    let position = 0;
+    let count = 0;
+    while (true) {
+      const chunk = getNextTextChunk(text, position, count === 0, 260);
+      if (!chunk) break;
+      expect(chunk.text.length).toBeLessThanOrEqual(260);
+      expect(chunk.text).toBe(text.slice(chunk.startPos, chunk.endPos));
+      position = chunk.endPos;
+      count++;
+    }
+    expect(position).toBe(text.length);
+    expect(count).toBeGreaterThan(1);
+  });
+
   it("covers the whole text without gaps or overlaps", () => {
     const text = "One sentence here. ".repeat(80) + "\n\n" + "Another paragraph follows. ".repeat(60);
     let pos = 0;

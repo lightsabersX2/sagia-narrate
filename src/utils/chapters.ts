@@ -175,10 +175,18 @@ function autoParts(content: string, paras: { text: string; startPos: number; end
  * 3. Long texts without headings: automatic parts of about five minutes each.
  * 4. Short texts without headings: one section per paragraph.
  */
-export function parseChapters(content: string): Chapter[] {
+export function parseChapters(content: string, importedHeadingTitles: string[] = []): Chapter[] {
   if (!content.trim()) return [];
 
-  const headings = findHeadings(content);
+  let nextHeading = 0;
+  const imported = readLines(content).flatMap((line) => {
+    const title = line.text.trim();
+    const found = importedHeadingTitles.indexOf(title, nextHeading);
+    if (!title || found < 0) return [];
+    nextHeading = found + 1;
+    return [{ title, startPos: line.start + line.text.indexOf(title) }];
+  });
+  const headings = imported.length ? imported : findHeadings(content);
   if (headings.length >= 1) {
     const chapters: Chapter[] = [];
     const first = headings[0];

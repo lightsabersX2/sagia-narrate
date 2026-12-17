@@ -12,6 +12,7 @@ export function getNextTextChunk(
   content: string,
   startPos: number,
   isFirstChunk: boolean,
+  maxChars?: number,
 ): TextChunk | null {
   if (startPos >= content.length) return null;
 
@@ -24,7 +25,8 @@ export function getNextTextChunk(
   if (!contentRemaining) return null;
 
   // Keep the first chunk compact for quick startup, then use larger chunks to conserve API quota.
-  const limit = isFirstChunk ? 260 : 700;
+  const defaultLimit = isFirstChunk ? 260 : 700;
+  const limit = Number.isFinite(maxChars) && maxChars! > 0 ? Math.min(defaultLimit, Math.floor(maxChars!)) : defaultLimit;
 
   if (contentRemaining.length <= limit) {
     return {

@@ -1,8 +1,11 @@
+import { markdownToText } from "./markdownImport";
+
 export interface ImportedDocument {
   title: string;
   author?: string;
   content: string;
   format: "txt" | "md" | "html" | "epub";
+  headingTitles?: string[];
 }
 
 interface ZipEntryMeta {
@@ -358,9 +361,10 @@ export async function importStoryFile(file: File): Promise<ImportedDocument> {
 
   if (lowerName.endsWith(".md") || lowerName.endsWith(".markdown")) {
     const raw = (await file.text()).trim();
-    const headingMatch = raw.match(/^#\s+(.+)$/m);
-    const title = headingMatch?.[1]?.trim() || stripExtension(file.name);
-    return { title, content: raw, format: "md" };
+    const parsed = markdownToText(raw);
+    if (!parsed.content) throw new Error("The selected Markdown file is empty.");
+    const title = parsed.documentTitle || stripExtension(file.name);
+    return { title, content: parsed.content, headingTitles: parsed.headingTitles, format: "md" };
   }
 
   // Default: plain text (.txt)

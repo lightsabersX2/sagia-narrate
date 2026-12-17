@@ -21,6 +21,10 @@ The Swedish recordings were made with Google's Gemini text-to-speech, gemini-3.1
 
 The web version can run Kokoro-82M in the browser with [kokoro-js](https://github.com/hexgrad/kokoro), released under the Apache License 2.0, and the ONNX model onnx-community/Kokoro-82M-v1.0-ONNX from Hugging Face, also under the Apache License 2.0. The browser downloads the model from Hugging Face; this repository does not contain it.
 
+## Marked
+
+Markdown import uses [Marked](https://github.com/markedjs/marked). Its licence and copyright notices are included in `public/licenses/marked.txt`.
+
 ## Fonts
 
 Outfit, Lora, Playfair Display and JetBrains Mono are installed from npm through Fontsource and are released under the SIL Open Font License 1.1.

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from "react";
 import { ActiveHighlight, GlossaryEntry, LoopRange, ReaderFont, ReadingPrefs, Story } from "../types";
 import {
   FileUp,
@@ -19,7 +19,8 @@ import {
   X,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { importStoryFile } from "../utils/fileImport";
+import { importStoryFile, type ImportedDocument } from "../utils/fileImport";
+import { draftAfterStoryChange } from "../utils/importDraft";
 import { FOLLOW_ANCHOR, MANUAL_SCROLL_KEYS, followScrollTarget } from "../utils/followScroll";
 import {
   DictionaryResult,
@@ -133,6 +134,8 @@ export function StoryEditor({
   const [author, setAuthor] = useState(story?.author ?? "");
   const [language, setLanguage] = useState(story?.language ?? "");
   const [content, setContent] = useState(story?.content ?? "");
+  const [importedHeadingTitles, setImportedHeadingTitles] = useState<string[] | undefined>(story?.importedHeadingTitles);
+  const pendingImportRef = useRef<ImportedDocument | null>(null);
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -181,10 +184,13 @@ export function StoryEditor({
 
   // Only reset draft inputs when switching stories (never during playback auto-save)
   useEffect(() => {
-    setTitle(story?.title ?? "");
-    setAuthor(story?.author ?? "");
-    setLanguage(story?.language ?? "");
-    setContent(story?.content ?? "");
+    const draft = draftAfterStoryChange(story, pendingImportRef.current);
+    setTitle(draft.title);
+    setAuthor(draft.author);
+    setLanguage(draft.language);
+    setContent(draft.content);
+    setImportedHeadingTitles(draft.headingTitles);
+    pendingImportRef.current = null;
     setTappedWord(null);
     setImportError(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -426,6 +432,7 @@ export function StoryEditor({
       author: trimmedAuthor || undefined,
       language: trimmedLanguage || undefined,
       content,
+      importedHeadingTitles,
       bookmarks: clampedBookmarks,
       lastReadPosition: clampedPos,
       lastPlayedAt: story?.lastPlayedAt,
@@ -459,10 +466,16 @@ export function StoryEditor({
     setAddMenuOpen(false);
     try {
       const imported = await importStoryFile(file);
-      onClear();
-      setTitle(imported.title || "");
-      setAuthor(imported.author ?? "");
-      setContent(imported.content);
+      if (story) {
+        pendingImportRef.current = imported;
+        onClear();
+      } else {
+        setTitle(imported.title || "");
+        setAuthor(imported.author ?? "");
+        setLanguage("");
+        setContent(imported.content);
+        setImportedHeadingTitles(imported.headingTitles);
+      }
     } catch (err) {
       setImportError(err instanceof Error ? err.message : "Could not import this file.");
     } finally {
@@ -721,7 +734,7 @@ export function StoryEditor({
     );
   };
 
-  const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
+  const wordCount = useMemo(() => content.trim() ? content.trim().split(/\s+/).length : 0, [content]);
 
   return (
     <div
@@ -889,6 +902,7 @@ export function StoryEditor({
                   setTitle("");
                   setAuthor("");
                   setContent("");
+                  setImportedHeadingTitles(undefined);
                   setTimeout(() => textareaRef.current?.focus(), 20);
                 }}
                 className="w-full text-left flex items-start gap-2.5 px-3 py-2.5 rounded-xl hover:bg-surface-gray transition-colors cursor-pointer"

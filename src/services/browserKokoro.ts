@@ -32,6 +32,8 @@ export function onBrowserKokoroProgress(fn: (p: Progress) => void): () => void {
   return () => listeners.delete(fn);
 }
 
+const touchFirst = () => typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches === true;
+
 let worker: Worker | null = null;
 let nextId = 1;
 type Job = {
@@ -66,7 +68,7 @@ function sendNext(): void {
   if (!job) return;
   activeId = job.id;
   try {
-    getWorker().postMessage({ id: job.id, text: job.text, voice: job.voice, speed: job.speed });
+    getWorker().postMessage({ id: job.id, text: job.text, voice: job.voice, speed: job.speed, touchFirst: touchFirst() });
   } catch {
     failWorker();
   }
@@ -122,7 +124,7 @@ export function enableBrowserKokoro(): void {
     // The choice then lasts only for this visit.
   }
   try {
-    getWorker().postMessage({ type: "load" });
+    getWorker().postMessage({ type: "load", touchFirst: touchFirst() });
   } catch {
     failWorker();
   }

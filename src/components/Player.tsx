@@ -345,7 +345,7 @@ export function Player({
   const previewAbortRef = useRef<AbortController | null>(null);
 
   // Chapters derived from story content
-  const chapters = useMemo(() => parseChapters(story.content), [story.content]);
+  const chapters = useMemo(() => parseChapters(story.content, story.importedHeadingTitles), [story.content, story.importedHeadingTitles]);
   const displayPos = scrubPos ?? currentPos;
   const activeChapter = useMemo(
     () => getChapterAtPosition(chapters, displayPos),
@@ -840,7 +840,10 @@ export function Player({
             engine === "kokoro" ? selectedKokoroVoiceRef.current : selectedGeminiVoiceRef.current,
             nextBufferPosRef.current,
           )) ||
-        getNextTextChunk(currentStory.content, nextBufferPosRef.current, isFirstChunk);
+        getNextTextChunk(
+          currentStory.content, nextBufferPosRef.current, isFirstChunk,
+          IS_STATIC_DEMO && engine === "kokoro" && mobilePlayback ? 260 : undefined,
+        );
     }
 
     if (!chunk) {
